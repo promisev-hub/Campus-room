@@ -8,6 +8,7 @@
 "use strict";
 
 /* ───────── settings ───────── */
+const AI_PHOTO_ENABLED = false; // set to true once the cartoon maker has paid Gemini quota
 const MAX_AI_TRIES = 4;                                   // per visit; the server also limits each person
 const AI_URL = (function(){
   if(window.CR_AVATAR_ENDPOINT) return window.CR_AVATAR_ENDPOINT;
@@ -277,10 +278,11 @@ function build(){
     '<div class="as-body" id="as-body"></div>' +
     '<div class="as-foot"><button type="button" class="as-save" id="as-save" disabled>✅ Use this avatar</button><button type="button" class="as-classic" id="as-classic">🎭 Use the classic avatar builder instead</button></div></div>';
   document.body.appendChild(o);
+  if(!AI_PHOTO_ENABLED){ const pb = o.querySelector("[data-t=photo]"); if(pb){ pb.style.opacity = ".6"; pb.textContent = "\uD83D\uDCF8 Photo (soon)"; } }
   o.addEventListener("click", e => { if(e.target === o) close(); });
   $("as-x").onclick = close;
   $("as-save").onclick = save;
-  $("as-tabs").onclick = e => { const t = e.target.closest("[data-t]"); if(t) goTab(t.dataset.t); };
+  $("as-tabs").onclick = e => { const t = e.target.closest("[data-t]"); if(t && t.dataset.t === "photo" && !AI_PHOTO_ENABLED){ $("as-cap").textContent = "Cartoon from photo is coming soon"; return; } if(t) goTab(t.dataset.t); };
   $("as-classic").onclick = () => {
     close();
     const re = /create\s+(your\s+)?avatar/i, ok = n => !n.closest("#as-ov") && (n.textContent || "").trim().length < 40 && re.test(n.textContent || "");
