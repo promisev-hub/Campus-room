@@ -7289,7 +7289,7 @@ goTab = function(t){
         if(!confirm("Delete this comment?")) return;
         const gone = comments.filter(x => x.id === c.id || x.parentId === c.id);
         try{
-          for(const g of gone) await ref().doc(g.id).delete();
+          for(const g of gone.filter(x => x.id !== c.id).concat(gone.filter(x => x.id === c.id))) await ref().doc(g.id).delete();
           await db.collection("posts").doc(p.id).update({ comments: FV().increment(-gone.length) });
         }catch(err){ toast("❌ Couldn't delete comment"); }
       }
@@ -9470,7 +9470,7 @@ $("rs-cm-list").addEventListener("click", async e => {
     if(!confirm("Delete this comment?")) return;
     const gone = cmList.filter(x => x.id === c.id || x.parentId === c.id);
     try{
-      for(const g of gone) await cmRef().doc(g.id).delete();
+      for(const g of gone.filter(x => x.id !== c.id).concat(gone.filter(x => x.id === c.id))) await cmRef().doc(g.id).delete();
       try{ await db.collection("reels").doc(cmId).update({ comments: FV().increment(-gone.length) }); }catch(_){}
     }catch(err){ toast("❌ Couldn't delete comment"); }
   }
