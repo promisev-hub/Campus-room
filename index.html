@@ -2650,6 +2650,7 @@ setInterval(paintOwn, 4000);                         // keeps the profile tab in
 <script src="update-banner.js"></script>
 <script src="chat-alerts.js"></script>
 <script src="chat-order.js"></script>
+<script src="lecturer-delete.js"></script>
 </body>
 </html>
 
@@ -4712,7 +4713,7 @@ function initImpromptuFeed(){
       snap.forEach(doc=>{
         const d = doc.data();
         const time = d.createdAt?.toDate ? formatTime(d.createdAt.toDate()) : "Now";
-        const card = document.createElement("div"); card.className="imp-card";
+        const card = document.createElement("div"); card.className="imp-card"; card.dataset.iid = doc.id; card.dataset.iuid = d.byUid || ""; card.dataset.iname = d.byName || ""; card.dataset.iinst = d.inst || "";
         card.innerHTML = `
           <div class="imp-head"><span class="imp-course">${esc(d.course||"General")}</span><span class="imp-time">${esc(time)}</span></div>
           <div class="imp-msg">${esc(d.message)}</div>
@@ -4729,7 +4730,7 @@ async function postImpromptu(){
   try{
     await db.collection("impromptuSchedules").add({
       course: course||"General", message, inst: CU.inst||"",
-      byName: CU.name||"Lecturer", byRole: CU.role||"Lecturer",
+      byUid: CU.uid, byName: CU.name||"Lecturer", byRole: CU.role||"Lecturer",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     document.getElementById("imp-course").value=""; document.getElementById("imp-msg").value="";
@@ -5356,7 +5357,7 @@ function initQuizFeed(){
       const _ms=x=>x&&x.toDate?x.toDate().getTime():(x?+new Date(x):Date.now());
       [...snap.docs].sort((a,b)=>_ms(b.data().createdAt)-_ms(a.data().createdAt)).forEach(doc=>{
         const q = doc.data();
-        const card = document.createElement("div"); card.className="quiz-card";
+        const card = document.createElement("div"); card.className="quiz-card"; card.dataset.qid = doc.id; card.dataset.byuid = q.byUid || "";
         card.innerHTML = `<span class="quiz-ic">📝</span>
           <div class="quiz-info">
             <div class="quiz-title">${esc(q.title)}</div>
