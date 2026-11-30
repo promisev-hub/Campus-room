@@ -9800,7 +9800,7 @@ window.buildTERList = function(f){
   const ti = { "Past Question": "📝", "Note": "📄", "JAMB": "🎯", "PDF": "📕" };
   if(banner) list.insertAdjacentHTML("beforeend", banner);
   items.forEach(r => {
-    const d = document.createElement("div"); d.className = "card fcd"; const c = tc[r.type] || "var(--plight)";
+    const d = document.createElement("div"); d.className = "card fcd"; d.dataset.fid = r.id; d.dataset.fuid = r.uid || ""; const c = tc[r.type] || "var(--plight)";
     const un = r.username ? ` <span class="cr-username">@${S(r.username)}</span>` : "";
     d.innerHTML = `<span class="fci">${ti[r.type] || "📄"}</span><div style="flex:1"><div class="ftgs"><span class="pill" style="color:${c};border-color:${c}44;background:${c}18">${S(r.type || "File")}</span><span class="pill">${S(r.course || "General")}</span></div><div class="ftt">${S(r.title)}</div><div class="fmt">${S(r.year || "")} · ${S(r.upl || "User")}${un}</div></div><button type="button" class="btn btn-g" style="font-size:calc(11px * var(--fs,1));padding:calc(6px * var(--sp,1)) calc(11px * var(--sp,1));flex-shrink:0" data-read="${S(r.id)}">📖 Read</button><button type="button" class="btn btn-g qg-file" data-qg="${S(r.id)}">✨ Quiz</button>`;
     list.appendChild(d);

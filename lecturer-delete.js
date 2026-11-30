@@ -63,7 +63,7 @@
     // TER notes and files I uploaded
     document.querySelectorAll('[data-fid]').forEach(function (row) {
       if (row.dataset.fuid && row.dataset.fuid === u.uid) {
-        addBtn(row, 'file', 'terFiles', row.dataset.fid, row);
+        addBtn(row.querySelector('div') || row, 'file', 'terFiles', row.dataset.fid, row);
       }
     });
   }
