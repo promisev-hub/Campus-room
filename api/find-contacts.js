@@ -113,6 +113,16 @@ module.exports = async (req, res) => {
       });
     }
 
+    // older profiles: the address is saved in lower case in the "email" field
+    if (emails.length) {
+      (await lookup("users", "email", emails)).forEach((d) => {
+        const x = d.data() || {};
+        const e = String(x.email || "").trim().toLowerCase();
+        if (emailSet.has(e)) note(d.id, e, null);
+        pub.set(d.id, x);
+      });
+    }
+
     // fetch the public profile of anyone found only through userPrivate
     const missing = [...matches.keys()].filter((id) => !pub.has(id));
     for (const part of chunks(missing, 50)) {

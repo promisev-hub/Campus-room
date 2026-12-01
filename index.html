@@ -14071,14 +14071,24 @@ async function pickGoogle(){
 }
 
 async function findUsers(emails, phones){
-  const d = database(), u = me(), found = new Map(), jobs = [];
-  const run = (field, vals) => { for(let i = 0; i < vals.length; i += 30){
-    jobs.push(d.collection("users").where(field, "in", vals.slice(i, i + 30)).get()
-      .then(s => s.forEach(x => { if(x.id !== u.uid && !found.has(x.id)) found.set(x.id, Object.assign({ uid: x.id }, x.data())); }))
-      .catch(e => console.log("contact match skipped:", field, e && e.code)));
-  } };
-  run("emailLower", emails); run("email", emails); run("phoneKey", phones); run("phone", phones.map(k => "0" + k));
-  await Promise.all(jobs);
+  // The search runs on the server, so nobody's email or phone number has to be readable from the app.
+  const found = new Map();
+  const a = authObj(), u = me();
+  if(!a || !a.currentUser) throw { code: "signin" };
+  const token = await a.currentUser.getIdToken();
+  const base = (typeof verifyApiBase === "function") ? verifyApiBase() : "https://campusroom-delta.vercel.app/api";
+  const r = await fetch(base + "/find-contacts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ emails: emails || [], phones: phones || [] })
+  });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw { code: r.status === 429 ? "toomany" : "find-" + r.status, message: j.error || "" };
+  (j.users || []).forEach(x => {
+    if(!x || !x.uid || (u && x.uid === u.uid)) return;
+    found.set(x.uid, { uid: x.uid, name: x.name, username: x.username, photoURL: x.photoURL,
+                       role: x.role, inst: x.inst, emailLower: x.e || "", phoneKey: x.p || "" });
+  });
   return found;
 }
 
@@ -14102,6 +14112,7 @@ function cfErr(e){
   if(c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return "The Google window was closed before it finished.";
   if(c === "people-403" || c === "people-401") return "Google didn’t allow access to contacts.<br><small>Enable the “People API” for this Firebase project in Google Cloud, and tick the contacts permission when asked.</small>";
   if(c === "signin") return "Please sign in first.";
+  if(c === "toomany") return "You've searched your contacts a lot. Try again in an hour.";
   if(e && e.name === "NotAllowedError") return "Contacts permission was not given.";
   return "Couldn’t read contacts. Please try again.";
 }
