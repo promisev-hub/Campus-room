@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAMB Practice</title>
+<style>
+body{margin:0;background:#070b16;color:#e8ecf5;font-family:system-ui,sans-serif;padding:16px;max-width:600px;margin:auto}
+a{color:#6ea8ff;text-decoration:none}
+h2{margin:12px 0}
+select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #26314d;background:#101830;color:#e8ecf5;font-size:16px}
+button.p{background:#3b82f6;border:0;font-weight:600}
+.o{display:block;text-align:left;margin:8px 0}
+.sel{border-color:#3b82f6;background:#1a2a55}
+.ok{border-color:#22c55e;background:#12301f}
+.bad{border-color:#ef4444;background:#3a1519}
+.bar{display:flex;justify-content:space-between;color:#9fb0d6;font-size:14px}
+.card{background:#0d1426;border:1px solid #1f2a47;border-radius:12px;padding:12px;margin:10px 0}
+img{max-width:100%;border-radius:8px}
+</style></head><body>
+<a href="/">&larr; Back</a>
+<div id="app"></div>
+<script>
+var app=document.getElementById('app'),Q=[],A=[],I=0,T=0,timer=null;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function menu(msg){
+  clearInterval(timer);
+  app.innerHTML='<h2>JAMB Practice</h2>'+(msg?'<div class="card">'+esc(msg)+'</div>':'')+
+  '<select id="sub"><option value="physics">Physics</option><option value="english">English</option><option value="biology">Biology</option><option value="chemistry">Chemistry</option><option value="mathematics">Mathematics</option></select>'+
+  '<select id="cnt"><option value="10">10 questions</option><option value="20">20 questions</option><option value="40">40 questions</option></select>'+
+  '<select id="set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option><option value="4">Set 4</option><option value="5">Set 5</option></select>'+
+  '<button class="p" onclick="start()">Start test</button>';
+}
+function start(){
+  var s=document.getElementById('sub').value,n=document.getElementById('cnt').value,p=document.getElementById('set').value;
+  app.innerHTML='<h2>Loading questions...</h2>';
+  fetch('/api/sdash?v=v1&subject='+s+'&limit='+n+'&page='+p).then(function(r){return r.json()}).then(function(j){
+    if(!j.data||!j.data.length){menu(j.message||j.error||'No questions returned');return}
+    Q=j.data;A=[];I=0;T=Q.length*60;
+    timer=setInterval(function(){T--;var t=document.getElementById('t');if(t)t.textContent=fmt(T);if(T<=0)finish()},1000);
+    show();
+  }).catch(function(){menu('Network error. Try again.')});
+}
+function fmt(t){var m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s}
+function show(){
+  var q=Q[I],h='<div class="bar"><span>Question '+(I+1)+'/'+Q.length+'</span><span id="t">'+fmt(T)+'</span></div>';
+  h+='<div class="card">';
+  if(q.passage)h+='<p>'+esc(q.passage)+'</p>';
+  if(q.image)h+='<img src="'+esc(q.image)+'">';
+  h+='<p>'+esc(q.question)+'</p></div>';
+  ['a','b','c','d','e'].forEach(function(k){
+    if(q.option&&q.option[k])h+='<button class="o'+(A[I]===k?' sel':'')+'" onclick="pick(\''+k+'\')">'+k.toUpperCase()+'. '+esc(q.option[k])+'</button>';
+  });
+  h+='<div style="display:flex;gap:8px"><button onclick="go(-1)">Prev</button>'+(I<Q.length-1?'<button onclick="go(1)">Next</button>':'<button class="p" onclick="finish()">Submit</button>')+'</div>';
+  app.innerHTML=h;
+}
+function pick(k){A[I]=k;show()}
+function go(d){I=Math.max(0,Math.min(Q.length-1,I+d));show()}
+function finish(){
+  clearInterval(timer);
+  var sc=0,h='';
+  Q.forEach(function(q,i){
+    var right=String(q.answer).toLowerCase(),mine=A[i];
+    if(mine===right)sc++;
+    else{
+      h+='<div class="card"><p>'+(i+1)+'. '+esc(q.question)+'</p>'+
+      '<div class="bad" style="padding:8px;border-radius:8px;margin:4px 0">Your answer: '+(mine?mine.toUpperCase()+'. '+esc(q.option[mine]):'none')+'</div>'+
+      '<div class="ok" style="padding:8px;border-radius:8px">Correct: '+right.toUpperCase()+'. '+esc(q.option[right])+'</div></div>';
+    }
+  });
+  app.innerHTML='<h2>Score: '+sc+'/'+Q.length+'</h2>'+h+'<button class="p" onclick="menu()">New test</button>';
+}
+menu();
+</script></body></html>

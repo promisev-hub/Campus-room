@@ -11,6 +11,7 @@ module.exports = async (req, res) => {
     });
     const text = await r.text();
     res.setHeader('Content-Type', r.headers.get('content-type') || 'application/json');
+    if (r.status === 200) res.setHeader('Cache-Control', 's-maxage=86400');
     res.status(r.status).send(text);
   } catch (e) {
     res.status(502).json({ error: 'Upstream failed' });
