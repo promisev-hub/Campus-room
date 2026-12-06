@@ -13,27 +13,63 @@ button.p{background:#3b82f6;border:0;font-weight:600}
 .bad{border-color:#ef4444;background:#3a1519}
 .bar{display:flex;justify-content:space-between;color:#9fb0d6;font-size:14px}
 .card{background:#0d1426;border:1px solid #1f2a47;border-radius:12px;padding:12px;margin:10px 0}
+.sm{color:#9fb0d6;font-size:13px}
 img{max-width:100%;border-radius:8px}
 </style></head><body>
 <a href="/">&larr; Back</a>
 <div id="app"></div>
 <script>
-var app=document.getElementById('app'),Q=[],A=[],I=0,T=0,timer=null;
+var app=document.getElementById('app'),Q=[],A=[],I=0,T=0,timer=null,N=10;
+var S=[['english','English Language'],['mathematics','Mathematics'],['physics','Physics'],['chemistry','Chemistry'],['biology','Biology'],['government','Government'],['economics','Economics'],['englishlit','English Literature (general)'],['crk','CRK'],['irk','IRK'],['geography','Geography'],['commerce','Commerce'],['accounting','Accounting'],['agriculture','Agriculture'],['civiledu','Civic Education'],['history','History'],['fineart','Fine Art'],['music','Music'],['computer','Computer Studies'],['homeeconomics','Home Economics'],['currentaffairs','Current Affairs'],['gscience','General Science'],['hausa','Hausa'],['igbo','Igbo'],['yoruba','Yoruba'],['arabic','Arabic Studies'],['insurance','Insurance']];
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function menu(msg){
   clearInterval(timer);
+  var o='<option value="__novels">Literature novels (set books)</option>';
+  S.forEach(function(s){o+='<option value="'+s[0]+'">'+s[1]+'</option>'});
   app.innerHTML='<h2>JAMB Practice</h2>'+(msg?'<div class="card">'+esc(msg)+'</div>':'')+
-  '<select id="sub"><option value="physics">Physics</option><option value="english">English</option><option value="biology">Biology</option><option value="chemistry">Chemistry</option><option value="mathematics">Mathematics</option></select>'+
+  '<select id="sub">'+o+'</select>'+
   '<select id="cnt"><option value="10">10 questions</option><option value="20">20 questions</option><option value="40">40 questions</option></select>'+
   '<select id="set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option><option value="4">Set 4</option><option value="5">Set 5</option></select>'+
-  '<button class="p" onclick="start()">Start test</button>';
+  '<button class="p" onclick="start()">Start</button>';
+}
+function norm(q){
+  var o=q.option||q.options||{};
+  if(Array.isArray(o)){var m={};o.forEach(function(t,i){m['abcde'.charAt(i)]=t});o=m}
+  q.option=o;
+  var a=String(q.answer==null?'':q.answer).trim().toLowerCase();
+  if(!o[a]){for(var k in o){if(String(o[k]).trim().toLowerCase()===a){a=k;break}}}
+  q.answer=a;
+  if(!q.question&&q.text)q.question=q.text;
+  return q;
 }
 function start(){
-  var s=document.getElementById('sub').value,n=document.getElementById('cnt').value,p=document.getElementById('set').value;
+  var s=document.getElementById('sub').value;
+  N=document.getElementById('cnt').value;
+  var p=document.getElementById('set').value;
+  if(s==='__novels')return novels();
+  load('/api/sdash?v=v1&subject='+s+'&limit='+N+'&page='+p);
+}
+function novels(){
+  app.innerHTML='<h2>Loading novels...</h2>';
+  fetch('/api/sdash?v=v1&ep=novels').then(function(r){return r.json()}).then(function(j){
+    if(!j.data||!j.data.length){menu(j.message||j.error||'No novels returned');return}
+    var h='<h2>Choose a novel</h2>';
+    j.data.forEach(function(n){
+      h+='<button class="o" onclick="novel('+Number(n.id)+')"><b>'+esc(n.title)+'</b><br><span class="sm">'+esc(n.author)+' &middot; '+esc(n.genre)+' &middot; recommended '+esc(n.recommended_year)+' &middot; '+esc(n.practice_questions_count)+' questions</span></button>';
+    });
+    h+='<button onclick="menu()">Back</button>';
+    app.innerHTML=h;
+  }).catch(function(){menu('Network error. Try again.')});
+}
+function novel(id){
+  load('/api/sdash?v=v1&ep=novel/q&novel_id='+id+'&limit='+N+'&page=1');
+}
+function load(url){
   app.innerHTML='<h2>Loading questions...</h2>';
-  fetch('/api/sdash?v=v1&subject='+s+'&limit='+n+'&page='+p).then(function(r){return r.json()}).then(function(j){
+  fetch(url).then(function(r){return r.json()}).then(function(j){
     if(!j.data||!j.data.length){menu(j.message||j.error||'No questions returned');return}
-    Q=j.data;A=[];I=0;T=Q.length*60;
+    Q=j.data.map(norm);A=[];I=0;T=Q.length*60;
+    clearInterval(timer);
     timer=setInterval(function(){T--;var t=document.getElementById('t');if(t)t.textContent=fmt(T);if(T<=0)finish()},1000);
     show();
   }).catch(function(){menu('Network error. Try again.')});
@@ -46,7 +82,7 @@ function show(){
   if(q.image)h+='<img src="'+esc(q.image)+'">';
   h+='<p>'+esc(q.question)+'</p></div>';
   ['a','b','c','d','e'].forEach(function(k){
-    if(q.option&&q.option[k])h+='<button class="o'+(A[I]===k?' sel':'')+'" onclick="pick(\''+k+'\')">'+k.toUpperCase()+'. '+esc(q.option[k])+'</button>';
+    if(q.option[k])h+='<button class="o'+(A[I]===k?' sel':'')+'" onclick="pick(\''+k+'\')">'+k.toUpperCase()+'. '+esc(q.option[k])+'</button>';
   });
   h+='<div style="display:flex;gap:8px"><button onclick="go(-1)">Prev</button>'+(I<Q.length-1?'<button onclick="go(1)">Next</button>':'<button class="p" onclick="finish()">Submit</button>')+'</div>';
   app.innerHTML=h;
@@ -57,12 +93,13 @@ function finish(){
   clearInterval(timer);
   var sc=0,h='';
   Q.forEach(function(q,i){
-    var right=String(q.answer).toLowerCase(),mine=A[i];
+    var right=q.answer,mine=A[i];
     if(mine===right)sc++;
     else{
       h+='<div class="card"><p>'+(i+1)+'. '+esc(q.question)+'</p>'+
       '<div class="bad" style="padding:8px;border-radius:8px;margin:4px 0">Your answer: '+(mine?mine.toUpperCase()+'. '+esc(q.option[mine]):'none')+'</div>'+
-      '<div class="ok" style="padding:8px;border-radius:8px">Correct: '+right.toUpperCase()+'. '+esc(q.option[right])+'</div></div>';
+      '<div class="ok" style="padding:8px;border-radius:8px">Correct: '+right.toUpperCase()+'. '+esc(q.option[right])+'</div>'+
+      (q.explanation?'<p class="sm">'+esc(q.explanation)+'</p>':'')+'</div>';
     }
   });
   app.innerHTML='<h2>Score: '+sc+'/'+Q.length+'</h2>'+h+'<button class="p" onclick="menu()">New test</button>';
