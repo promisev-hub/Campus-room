@@ -176,7 +176,7 @@ function statusText(){
 function injectSettings(){
   var body = document.querySelector("#tab-settings .cs-body"); if(!body) return;
   var card = $("cr-ru-card");
-  if(card){ var sm = card.querySelector("small"); if(sm) sm.textContent = statusText(); return; }
+  if(card){ var sm = card.querySelector("small"); var tx = statusText(); if(sm && sm.textContent !== tx) sm.textContent = tx; return; }
   var wrap = document.createElement("div");
   wrap.innerHTML = '<div class="cs-sec">YOUR STATUS</div>' +
     '<button type="button" class="cc-card" id="cr-ru-card"><span class="cc-ic">🔄</span><div><b>Update my status</b><small>' + S(statusText()) + '</small></div><span class="cc-go">›</span></button>';
