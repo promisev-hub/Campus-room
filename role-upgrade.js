@@ -51,7 +51,7 @@ function openSheet(preset){
   if($("cr-ru")) return;
   var from = u.role || "Student";
   var st = {
-    to: preset && preset !== from ? preset : "", busy: false,
+    to: typeof preset === "string" && preset !== from ? preset : "", busy: false,
     itype: u.itype || itypeOf(u.inst) || "University", inst: u.inst || "", faculty: u.faculty || "", dept: u.dept || "",
     level: "", grad: "", staff: ""
   };
@@ -158,7 +158,8 @@ function openSheet(preset){
       close(); toast("✅ You're now " + st.to + " — refreshing…");
       setTimeout(function(){ location.reload(); }, 1000);
     }catch(e){
-      console.log(e); toast("❌ Couldn't update — check your connection");
+      console.log(e);
+      toast(e && e.code === "permission-denied" ? "❌ Not allowed yet — the Firestore rules need updating" : "❌ Couldn't update — check your connection");
       st.busy = false; btn.disabled = false; btn.textContent = "Confirm";
     }
   }

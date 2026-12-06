@@ -35,7 +35,7 @@ function observe(){
   var top = stack[stack.length - 1], prev = stack[stack.length - 2];
   cur = s;
   if(prev && same(prev, s)) stack.pop();                                   // went back by tapping: don't pile up
-  else if(top && top.tab === s.tab && s.at - top.at < 400) stack[stack.length - 1] = s;   // goTab + switchTER in one go
+  else if(top && top.tab === s.tab) stack[stack.length - 1] = s;           // another sub-tab of the same tab is not a new page
   else stack.push(s);
   if(stack.length > 25) stack.shift();
 }
@@ -57,10 +57,19 @@ function go(st){
 function pushSentinel(){
   try{ if(history.state && history.state.crroot) return; history.pushState({ crroot: 1 }, "", location.href); }catch(e){}
 }
-function arm(){ if(armed) return; armed = true; pushSentinel(); }       // only after the first tap, so Android keeps the entry
-["pointerdown", "touchstart", "click", "keydown"].forEach(function(ev){ document.addEventListener(ev, arm, true); });
-
 function overlayOpen(){ try{ return !!(window.crTopPage && window.crTopPage()); }catch(e){ return false; } }
+
+/* Android only keeps an entry added after a real tap (touchend / click count, touchstart does not),
+   so the entry is added on taps — and put back on later taps if it was used up. */
+function ensureSentinel(){
+  if(exitArmed || overlayOpen()) return;
+  var s = history.state;
+  if(s && (s.crroot || s.crp)) return;
+  pushSentinel();
+}
+["touchend", "pointerup", "click", "keydown"].forEach(function(ev){
+  document.addEventListener(ev, function(){ armed = true; ensureSentinel(); }, true);
+});
 
 function rootBack(){
   var sh = document.querySelector(".cr-tbg");                              // our upload / level / status sheets
