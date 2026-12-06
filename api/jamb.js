@@ -1,0 +1,52 @@
+const J = require('./_jamb');
+module.exports = async (req, res) => {
+  if (J.S.cors(req, res)) return;
+  let user;
+  try { user = await J.S.authUser(req); }
+  catch (e) { return res.status(e.status || 401).json({ error: e.message || 'Please sign in' }); }
+  const u = user.uid;
+  const b = J.parse(req);
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    if (b.action === 'status') {
+      const a = await J.access(u);
+      const p = await J.fdb.collection('jambPayments').where('uid', '==', u).where('status', '==', 'pending').limit(1).get();
+      return res.json({ active: a.active, mode: a.mode, expiresAt: a.expiresAt, pending: !p.empty, price: process.env.JAMB_PRICE || '', bank: process.env.JAMB_BANK_INFO || '', admin: J.isAdmin(u) });
+    }
+    if (b.action === 'pay') {
+      const ref = String(b.ref || '').trim().slice(0, 100);
+      const name = String(b.name || '').trim().slice(0, 100);
+      if (!ref || !name) return res.status(400).json({ error: 'Enter your name and the transfer reference' });
+      const p = await J.fdb.collection('jambPayments').where('uid', '==', u).where('status', '==', 'pending').limit(1).get();
+      if (!p.empty) return res.status(409).json({ error: 'You already have a payment waiting for approval' });
+      await J.fdb.collection('jambPayments').add({ uid: u, ref: ref, name: name, status: 'pending', createdAt: Date.now(), amount: process.env.JAMB_PRICE || '' });
+      return res.json({ ok: true });
+    }
+    if (b.action === 'list' || b.action === 'decide') {
+      if (!J.isAdmin(u)) return res.status(403).json({ error: 'Admin only' });
+      if (b.action === 'list') {
+        const s = await J.fdb.collection('jambPayments').where('status', '==', 'pending').get();
+        return res.json({ data: s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }) });
+      }
+      if (!b.id) return res.status(400).json({ error: 'Missing id' });
+      const ref = J.fdb.collection('jambPayments').doc(String(b.id));
+      const s = await ref.get();
+      if (!s.exists || s.data().status !== 'pending') return res.status(404).json({ error: 'Not pending' });
+      if (b.decision === 'approve') {
+        const ar = J.fdb.doc('jambAccess/' + s.data().uid);
+        const cur = await ar.get();
+        const base = Math.max(Date.now(), cur.exists ? (cur.data().expiresAt || 0) : 0);
+        await ar.set({ expiresAt: base + 30 * 24 * 3600 * 1000, updatedAt: Date.now() });
+        await ref.update({ status: 'approved', decidedAt: Date.now() });
+      } else if (b.decision === 'reject') {
+        await ref.update({ status: 'rejected', decidedAt: Date.now() });
+      } else {
+        return res.status(400).json({ error: 'Bad decision' });
+      }
+      return res.json({ ok: true });
+    }
+    return res.status(400).json({ error: 'Unknown action' });
+  } catch (e) {
+    return res.status(500).json({ error: 'Server error' });
+  }
+};

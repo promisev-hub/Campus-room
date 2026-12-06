@@ -5,7 +5,7 @@
 body{margin:0;background:#070b16;color:#e8ecf5;font-family:system-ui,sans-serif;padding:16px;max-width:600px;margin:auto}
 a{color:#6ea8ff;text-decoration:none}
 h2{margin:12px 0}
-select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #26314d;background:#101830;color:#e8ecf5;font-size:16px}
+select,button,input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #26314d;background:#101830;color:#e8ecf5;font-size:16px}
 button.p{background:#3b82f6;border:0;font-weight:600}
 .o{display:block;text-align:left;margin:8px 0}
 .sel{border-color:#3b82f6;background:#1a2a55}
@@ -14,23 +14,88 @@ button.p{background:#3b82f6;border:0;font-weight:600}
 .bar{display:flex;justify-content:space-between;color:#9fb0d6;font-size:14px}
 .card{background:#0d1426;border:1px solid #1f2a47;border-radius:12px;padding:12px;margin:10px 0}
 .sm{color:#9fb0d6;font-size:13px}
+.pre{white-space:pre-wrap}
 img{max-width:100%;border-radius:8px}
 </style></head><body>
 <a href="/">&larr; Back</a>
-<div id="app"></div>
+<div id="app"><h2>Loading...</h2></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-var app=document.getElementById('app'),Q=[],A=[],I=0,T=0,timer=null,N=10;
+var FB_CFG = {   apiKey: "AIzaSyD3QItVGENqGHpeiWwYBU4jUDG9YFjg9-0",  authDomain: "campus-room-d1081.firebaseapp.com",  projectId: "campus-room-d1081",  storageBucket: "campus-room-d1081.firebasestorage.app",  messagingSenderId: "382384472868",  appId: "1:382384472868:web:78f628414df48d382c29b1" };
+var app=document.getElementById('app'),Q=[],A=[],I=0,T=0,timer=null,N=10,U=null,ST={};
 var S=[['english','English Language'],['mathematics','Mathematics'],['physics','Physics'],['chemistry','Chemistry'],['biology','Biology'],['government','Government'],['economics','Economics'],['englishlit','English Literature (general)'],['crk','CRK'],['irk','IRK'],['geography','Geography'],['commerce','Commerce'],['accounting','Accounting'],['agriculture','Agriculture'],['civiledu','Civic Education'],['history','History'],['fineart','Fine Art'],['music','Music'],['computer','Computer Studies'],['homeeconomics','Home Economics'],['currentaffairs','Current Affairs'],['gscience','General Science'],['hausa','Hausa'],['igbo','Igbo'],['yoruba','Yoruba'],['arabic','Arabic Studies'],['insurance','Insurance']];
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function api(url,body){
+  return U.getIdToken().then(function(t){
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});
+  }).then(function(r){return r.json().then(function(j){j._s=r.status;return j})});
+}
+function boot(){
+  try{firebase.initializeApp(FB_CFG)}catch(e){}
+  firebase.auth().onAuthStateChanged(function(u){
+    U=u;
+    if(!u){app.innerHTML='<h2>JAMB Practice</h2><div class="card">Please sign in to CampusRoom first, then come back here.</div><a href="/"><button class="p">Open CampusRoom</button></a>';return}
+    refresh();
+  });
+}
+function refresh(){
+  clearInterval(timer);
+  app.innerHTML='<h2>Loading...</h2>';
+  api('/api/jamb',{action:'status'}).then(function(j){
+    if(j.error){app.innerHTML='<h2>JAMB Practice</h2><div class="card">'+esc(j.error)+'</div><button onclick="refresh()">Try again</button>';return}
+    ST=j;
+    if(j.active)menu();else locked();
+  }).catch(function(){app.innerHTML='<h2>Network error</h2><button onclick="refresh()">Try again</button>'});
+}
+function adminBtn(){return ST.admin?'<button onclick="admin()">Approve payments (admin)</button>':''}
+function locked(msg){
+  var h='<h2>Unlock JAMB Practice</h2>';
+  if(msg)h+='<div class="card">'+esc(msg)+'</div>';
+  h+='<div class="card"><b>'+esc(ST.price||'Price not set yet')+'</b><p class="sm">Pay by bank transfer to:</p><p class="pre">'+esc(ST.bank||'Bank details not set yet')+'</p></div>';
+  if(ST.pending){
+    h+='<div class="card">Your payment is waiting for approval. Access starts as soon as it is approved.</div><button class="p" onclick="refresh()">Check again</button>';
+  }else{
+    h+='<p class="sm">After paying, enter the name on your account and the transfer reference or time.</p>'+
+    '<input id="pn" placeholder="Name on the account you paid from">'+
+    '<input id="pr" placeholder="Transfer reference or time of payment">'+
+    '<button class="p" onclick="pay()">I have paid</button>';
+  }
+  app.innerHTML=h+adminBtn();
+}
+function pay(){
+  var n=document.getElementById('pn').value,r=document.getElementById('pr').value;
+  api('/api/jamb',{action:'pay',name:n,ref:r}).then(function(j){
+    if(j.ok){ST.pending=true;locked('Sent. You will get access once your payment is approved.')}
+    else locked(j.error||'Could not send. Try again.');
+  }).catch(function(){locked('Network error. Try again.')});
+}
+function admin(){
+  app.innerHTML='<h2>Loading...</h2>';
+  api('/api/jamb',{action:'list'}).then(function(j){
+    if(!j.data){app.innerHTML='<div class="card">'+esc(j.error||'Could not load')+'</div><button onclick="refresh()">Back</button>';return}
+    var h='<h2>Pending payments</h2>';
+    if(!j.data.length)h+='<div class="card">Nothing waiting.</div>';
+    j.data.forEach(function(p){
+      h+='<div class="card"><b>'+esc(p.name)+'</b><p class="sm">Ref: '+esc(p.ref)+'<br>Amount shown: '+esc(p.amount)+'<br>'+esc(new Date(p.createdAt).toLocaleString())+'</p>'+
+      '<div style="display:flex;gap:8px"><button class="p" onclick="decide(\''+esc(p.id)+'\',\'approve\')">Approve</button><button onclick="decide(\''+esc(p.id)+'\',\'reject\')">Reject</button></div></div>';
+    });
+    app.innerHTML=h+'<button onclick="refresh()">Back</button>';
+  }).catch(function(){app.innerHTML='<div class="card">Network error</div><button onclick="refresh()">Back</button>'});
+}
+function decide(id,d){
+  api('/api/jamb',{action:'decide',id:id,decision:d}).then(function(){admin()}).catch(function(){admin()});
+}
 function menu(msg){
   clearInterval(timer);
   var o='<option value="__novels">Literature novels (set books)</option>';
   S.forEach(function(s){o+='<option value="'+s[0]+'">'+s[1]+'</option>'});
-  app.innerHTML='<h2>JAMB Practice</h2>'+(msg?'<div class="card">'+esc(msg)+'</div>':'')+
+  var until=ST.mode==='existing'?'Free for early members':ST.mode==='trial'?'Free trial until '+new Date(ST.expiresAt).toLocaleDateString():ST.expiresAt?'Access until '+new Date(ST.expiresAt).toLocaleDateString():'Admin access';
+  app.innerHTML='<h2>JAMB Practice</h2><p class="sm">'+esc(until)+'</p>'+(msg?'<div class="card">'+esc(msg)+'</div>':'')+
   '<select id="sub">'+o+'</select>'+
   '<select id="cnt"><option value="10">10 questions</option><option value="20">20 questions</option><option value="40">40 questions</option></select>'+
   '<select id="set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option><option value="4">Set 4</option><option value="5">Set 5</option></select>'+
-  '<button class="p" onclick="start()">Start</button>';
+  '<button class="p" onclick="start()">Start</button>'+adminBtn();
 }
 function norm(q){
   var o=q.option||q.options||{};
@@ -44,29 +109,32 @@ function norm(q){
 }
 function start(){
   var s=document.getElementById('sub').value;
-  N=document.getElementById('cnt').value;
-  var p=document.getElementById('set').value;
+  N=Number(document.getElementById('cnt').value);
+  var p=Number(document.getElementById('set').value);
   if(s==='__novels')return novels();
-  load('/api/sdash?v=v1&subject='+s+'&limit='+N+'&page='+p);
+  load({subject:s,limit:N,page:p});
+}
+function failed(j){
+  if(j._s===402||j.locked){ST.active=false;locked(j.error);return true}
+  return false;
 }
 function novels(){
   app.innerHTML='<h2>Loading novels...</h2>';
-  fetch('/api/sdash?v=v1&ep=novels').then(function(r){return r.json()}).then(function(j){
+  api('/api/sdash',{ep:'novels'}).then(function(j){
+    if(failed(j))return;
     if(!j.data||!j.data.length){menu(j.message||j.error||'No novels returned');return}
     var h='<h2>Choose a novel</h2>';
     j.data.forEach(function(n){
       h+='<button class="o" onclick="novel('+Number(n.id)+')"><b>'+esc(n.title)+'</b><br><span class="sm">'+esc(n.author)+' &middot; '+esc(n.genre)+' &middot; recommended '+esc(n.recommended_year)+' &middot; '+esc(n.practice_questions_count)+' questions</span></button>';
     });
-    h+='<button onclick="menu()">Back</button>';
-    app.innerHTML=h;
+    app.innerHTML=h+'<button onclick="menu()">Back</button>';
   }).catch(function(){menu('Network error. Try again.')});
 }
-function novel(id){
-  load('/api/sdash?v=v1&ep=novel/q&novel_id='+id+'&limit='+N+'&page=1');
-}
-function load(url){
+function novel(id){load({ep:'novel/q',novel_id:id,limit:N,page:1})}
+function load(body){
   app.innerHTML='<h2>Loading questions...</h2>';
-  fetch(url).then(function(r){return r.json()}).then(function(j){
+  api('/api/sdash',body).then(function(j){
+    if(failed(j))return;
     if(!j.data||!j.data.length){menu(j.message||j.error||'No questions returned');return}
     Q=j.data.map(norm);A=[];I=0;T=Q.length*60;
     clearInterval(timer);
@@ -98,11 +166,11 @@ function finish(){
     else{
       h+='<div class="card"><p>'+(i+1)+'. '+esc(q.question)+'</p>'+
       '<div class="bad" style="padding:8px;border-radius:8px;margin:4px 0">Your answer: '+(mine?mine.toUpperCase()+'. '+esc(q.option[mine]):'none')+'</div>'+
-      '<div class="ok" style="padding:8px;border-radius:8px">Correct: '+right.toUpperCase()+'. '+esc(q.option[right])+'</div>'+
+      '<div class="ok" style="padding:8px;border-radius:8px">Correct: '+String(right).toUpperCase()+'. '+esc(q.option[right])+'</div>'+
       (q.explanation?'<p class="sm">'+esc(q.explanation)+'</p>':'')+'</div>';
     }
   });
   app.innerHTML='<h2>Score: '+sc+'/'+Q.length+'</h2>'+h+'<button class="p" onclick="menu()">New test</button>';
 }
-menu();
+boot();
 </script></body></html>
