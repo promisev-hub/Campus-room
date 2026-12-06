@@ -45,7 +45,7 @@ function refresh(){
   api('/api/jamb',{action:'status'}).then(function(j){
     if(j.error){app.innerHTML='<h2>JAMB Practice</h2><div class="card">'+esc(j.error)+'</div><button onclick="refresh()">Try again</button>';return}
     ST=j;
-    if(j.active)menu();else locked();
+    if(j.admin)admin();else if(j.active)menu();else locked();
   }).catch(function(){app.innerHTML='<h2>Network error</h2><button onclick="refresh()">Try again</button>'});
 }
 function adminBtn(){return ST.admin?'<button onclick="admin()">Approve payments (admin)</button>':''}
@@ -73,15 +73,15 @@ function pay(){
 function admin(){
   app.innerHTML='<h2>Loading...</h2>';
   api('/api/jamb',{action:'list'}).then(function(j){
-    if(!j.data){app.innerHTML='<div class="card">'+esc(j.error||'Could not load')+'</div><button onclick="refresh()">Back</button>';return}
+    if(!j.data){app.innerHTML='<div class="card">'+esc(j.error||'Could not load')+'</div><button onclick="refresh()">Refresh</button>';return}
     var h='<h2>Pending payments</h2>';
     if(!j.data.length)h+='<div class="card">Nothing waiting.</div>';
     j.data.forEach(function(p){
       h+='<div class="card"><b>'+esc(p.name)+'</b><p class="sm">Ref: '+esc(p.ref)+'<br>Amount shown: '+esc(p.amount)+'<br>'+esc(new Date(p.createdAt).toLocaleString())+'</p>'+
       '<div style="display:flex;gap:8px"><button class="p" onclick="decide(\''+esc(p.id)+'\',\'approve\')">Approve</button><button onclick="decide(\''+esc(p.id)+'\',\'reject\')">Reject</button></div></div>';
     });
-    app.innerHTML=h+'<button onclick="refresh()">Back</button>';
-  }).catch(function(){app.innerHTML='<div class="card">Network error</div><button onclick="refresh()">Back</button>'});
+    app.innerHTML=h+'<button onclick="refresh()">Refresh</button>';
+  }).catch(function(){app.innerHTML='<div class="card">Network error</div><button onclick="refresh()">Refresh</button>'});
 }
 function decide(id,d){
   api('/api/jamb',{action:'decide',id:id,decision:d}).then(function(){admin()}).catch(function(){admin()});
