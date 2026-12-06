@@ -81,6 +81,7 @@ window.CR_VERIFY_ENDPOINT = "https://campusroom-delta.vercel.app/api";</script>
 <script src="state-groups.js" defer></script>
 <script src="algorithms.js" defer></script>
 <script src="group-admins.js" defer></script>
+<script src="ter-personal.js" defer></script>
 <script>
 /* A logo picture that is blank, transparent or invisible on the dark logo box counts as "missing". */
 window.crLogoBlank=function(img){
@@ -1306,6 +1307,8 @@ async function rNext(){
           inst:document.getElementById("r-inst").value||"",
           faculty:document.getElementById("r-faculty").value||"",
           dept:document.getElementById("r-dept").value||"",
+          level:regRole==="Student"?((document.getElementById("r-level")||{}).value||""):"",
+          levelSession:(regRole==="Student"&&(document.getElementById("r-level")||{}).value)?(function(){var d=new Date(),y=d.getFullYear(),s=d.getMonth()>=8?y:y-1;return s+"/"+(s+1);})():"",
           state:document.getElementById("r-state").value||"",
           phone:document.getElementById("r-phone").value||"",
           dob:document.getElementById("r-dob").value||"",
