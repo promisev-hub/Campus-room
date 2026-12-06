@@ -20,6 +20,7 @@ module.exports = async (req, res) => {
       const p = await J.fdb.collection('jambPayments').where('uid', '==', u).where('status', '==', 'pending').limit(1).get();
       if (!p.empty) return res.status(409).json({ error: 'You already have a payment waiting for approval' });
       await J.fdb.collection('jambPayments').add({ uid: u, ref: ref, name: name, status: 'pending', createdAt: Date.now(), amount: process.env.JAMB_PRICE || '' });
+      await J.push(process.env.ADMIN_UID, '💳 JAMB payment waiting', name + ' says they paid. Open Settings to approve.');
       return res.json({ ok: true });
     }
     if (b.action === 'list' || b.action === 'decide') {
@@ -32,14 +33,17 @@ module.exports = async (req, res) => {
       const ref = J.fdb.collection('jambPayments').doc(String(b.id));
       const s = await ref.get();
       if (!s.exists || s.data().status !== 'pending') return res.status(404).json({ error: 'Not pending' });
+      const who = s.data().uid;
       if (b.decision === 'approve') {
-        const ar = J.fdb.doc('jambAccess/' + s.data().uid);
+        const ar = J.fdb.doc('jambAccess/' + who);
         const cur = await ar.get();
         const base = Math.max(Date.now(), cur.exists ? (cur.data().expiresAt || 0) : 0);
         await ar.set({ expiresAt: base + 30 * 24 * 3600 * 1000, updatedAt: Date.now() });
         await ref.update({ status: 'approved', decidedAt: Date.now() });
+        await J.push(who, '✅ JAMB Practice unlocked', 'Your payment was approved. You have 30 days of access.');
       } else if (b.decision === 'reject') {
         await ref.update({ status: 'rejected', decidedAt: Date.now() });
+        await J.push(who, 'JAMB payment not approved', 'We could not confirm your transfer. Please check the details and try again.');
       } else {
         return res.status(400).json({ error: 'Bad decision' });
       }

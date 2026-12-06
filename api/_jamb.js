@@ -1,5 +1,6 @@
 const S = require('./_shared');
 const fdb = (S.db && typeof S.db.collection === 'function') ? S.db : S.admin.firestore();
+const FV = S.admin.firestore.FieldValue;
 const DAY = 24 * 3600 * 1000;
 const START = Date.parse(process.env.PREMIUM_START || '2026-12-07T00:00:00Z');
 const CAP = parseInt(process.env.FREE_DAILY_QUESTIONS || '40', 10);
@@ -25,7 +26,30 @@ async function useQuestions(u, n) {
   await ref.set({ count: used + n, uid: u, day: d });
   return true;
 }
+async function saveToken(u, token) {
+  await fdb.doc('pushTokens/' + u).set({ tokens: FV.arrayUnion(token), updatedAt: Date.now() }, { merge: true });
+}
+async function push(uid, title, body) {
+  try {
+    if (!uid) return;
+    const ref = fdb.doc('pushTokens/' + uid);
+    const s = await ref.get();
+    const tokens = s.exists ? (s.data().tokens || []) : [];
+    if (!tokens.length) return;
+    const r = await S.admin.messaging().sendEachForMulticast({
+      tokens: tokens,
+      data: { title: String(title), body: String(body), url: '/' },
+      webpush: { headers: { Urgency: 'high', TTL: '86400' } }
+    });
+    const bad = [];
+    r.responses.forEach(function (x, i) {
+      const c = (x.error && x.error.code) || '';
+      if (!x.success && /not-registered|invalid-registration|invalid-argument/.test(c)) bad.push(tokens[i]);
+    });
+    if (bad.length) await ref.update({ tokens: FV.arrayRemove.apply(FV, bad) });
+  } catch (e) {}
+}
 function parse(req) {
   try { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch (e) { return {}; }
 }
-module.exports = { S, fdb, isAdmin, access, useQuestions, parse, CAP };
+module.exports = { S, fdb, isAdmin, access, useQuestions, saveToken, push, parse, CAP };
