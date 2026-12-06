@@ -1,4 +1,10 @@
 (function(){
+/* phone back button closes the PDF reader (TER "Read" and My PDFs) instead of leaving the page */
+(window.crBackHandlers=window.crBackHandlers||[]).push(function(){
+  const m=document.getElementById("cr-reader");
+  if(m&&m.classList.contains("open")&&typeof window.crCloseReader==="function"){window.crCloseReader();return true;}
+  return false;
+});
 const DB="cr-mypdfs",STO="files";
 let dbp;
 function db(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STO,{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});return dbp;}
@@ -29,7 +35,7 @@ async function render(){
     const pct=s.np?Math.min(100,Math.round(s.pg/s.np*100)):0;
     const bar=s.np?`<div style="height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin:6px 0"><div style="height:6px;border-radius:3px;background:var(--accent,#4f8cff);width:${pct}%"></div></div><div style="font-size:12px;color:var(--muted)">Page ${s.pg} of ${s.np}</div>`:`<div style="font-size:12px;color:var(--muted)">Not opened yet</div>`;
     const last=f.opened?new Date(f.opened).toLocaleDateString():"never";
-    return `<div style="border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-weight:600">${esc(f.title)}</div><div style="font-size:12px;color:var(--muted)">${esc(f.course)} · ${fmt(s.sec)} read · opened ${last}</div>${bar}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p" data-mp-open="${f.id}">Open</button><button class="btn" data-mp-del="${f.id}">Delete</button></div></div>`;
+    return `<div style="border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-weight:600">${esc(f.title)}</div><div style="font-size:12px;color:var(--muted)">${esc(f.course)} · ${fmt(s.sec)} read · opened ${last}</div>${bar}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p" data-mp-open="${f.id}">Open</button><button class="btn btn-g" style="color:#ff7a7a;border-color:rgba(255,122,122,.45)" data-mp-del="${f.id}">🗑 Delete</button></div></div>`;
   }).join("");
   box.innerHTML=(files.length?`<div style="font-size:13px;color:var(--muted);margin-bottom:10px">${files.length} PDF${files.length>1?"s":""} · ${fmt(total)} total reading time</div>`:"")+(html||`<p style="color:var(--muted)">No PDFs yet. Tap Add PDF to start your private library. Files stay on this phone only.</p>`);
 }
@@ -63,7 +69,11 @@ function build(){
   document.getElementById("my-pdfs-list").addEventListener("click",async e=>{
     const o=e.target.closest("[data-mp-open]"),d=e.target.closest("[data-mp-del]");
     if(o)open(o.dataset.mpOpen);
-    if(d&&confirm("Delete this PDF from your phone?")){await del(d.dataset.mpDel);render();}
+    if(d){
+      const id=d.dataset.mpDel,msg="Delete this PDF from your phone?";
+      const ok=typeof window.crConfirm==="function"?await window.crConfirm(msg,"Delete"):confirm(msg);
+      if(ok){await del(id);render();}
+    }
   });
   return true;
 }
