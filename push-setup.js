@@ -39,3 +39,14 @@ if(typeof orig==="function"){
 }
 firebase.auth().onAuthStateChanged(function(u){if(u)register()});
 })();
+(function(){
+window.crPushEvent=function(toUid,type,text){
+  try{
+    var u=firebase.auth().currentUser;
+    if(!u)return;
+    u.getIdToken().then(function(t){
+      fetch("/api/pushevent",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({toUid:toUid,type:type,text:text||""})}).catch(function(){});
+    });
+  }catch(e){}
+};
+})();

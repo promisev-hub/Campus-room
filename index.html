@@ -7158,7 +7158,7 @@ goTab = function(t){
 
   /* ───────── notifications: create ───────── */
   async function notify(toUid, type, extra){
-    if(!ready() || !toUid || toUid === CU.uid) return;
+    if(!ready() || !toUid || toUid === CU.uid) return; try{ if(window.crPushEvent) window.crPushEvent(toUid, type, extra && extra.text); }catch(_){}
     extra = extra || {};
     const id = extra.id; delete extra.id;
     const data = Object.assign({ toUid, fromUid: CU.uid, fromName: CU.name || "User", fromPhoto: CU.photoURL || "", fromUsername: CU.username || "", type, read: false, createdAt: FV().serverTimestamp() }, extra);
