@@ -131,7 +131,7 @@ function injectUI(){
 function hintHtml(){
   var u = me() || {}, role = u.role || "Student";
   if(VIEW === "all") return "Showing every file shared on CampusRoom.";
-  if(role === "Aspirant") return "🎯 JAMB past questions and admission prep for aspirants.<br><button class='btn btn-p' data-jamb-open='1' style='margin-top:8px'>🎓 Practice JAMB questions</button>";
+  if(role === "Aspirant") return "🎯 JAMB past questions and admission prep for aspirants.";
   if(role === "Alumni") return "🏅 Career, skills and professional materials for alumni.";
   if(role === "Lecturer") return "👨‍🏫 Teaching and academic materials for lecturers.";
   var n = lvlNum(u.level);

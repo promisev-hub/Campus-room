@@ -45,7 +45,7 @@ function refresh(){
   api('/api/jamb',{action:'status'}).then(function(j){
     if(j.error){app.innerHTML='<h2>JAMB Practice</h2><div class="card">'+esc(j.error)+'</div><button onclick="refresh()">Try again</button>';return}
     ST=j;
-    if(j.admin)admin();else if(location.search.indexOf('showpay=1')>-1)locked();else if(j.active)menu();else locked();
+    if(j.admin)admin();else if(location.search.indexOf('showpay=1')>-1)locked();else if(j.active&&/[?&]subject=/.test(location.search)){var m=location.search.match(/subject=([a-z]+)/);N=10;if(m[1]==='novels')novels();else load({subject:m[1],limit:10,page:1})}else if(j.active)menu();else locked();
   }).catch(function(){app.innerHTML='<h2>Network error</h2><button onclick="refresh()">Try again</button>'});
 }
 function adminBtn(){return ST.admin?'<button onclick="admin()">Approve payments (admin)</button>':''}
