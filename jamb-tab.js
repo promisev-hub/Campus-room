@@ -71,7 +71,7 @@ function loadList(){
   authFetch({action:"list"}).then(function(j){render(j.data||[])}).catch(function(){});
 }
 function adminSection(){
-  var tab=document.getElementById("tab-settings");
+  var tab=document;
   if(!tab||adminState===false)return;
   if(adminState===null){
     if(checking)return;
@@ -82,7 +82,7 @@ function adminSection(){
     return;
   }
   if(document.getElementById("jamb-admin-sec"))return;
-  var ref=tab.querySelector(".settings-section");
+  var si=document.querySelector(".settings-item");var ref=si?(si.closest(".settings-section")||si.parentNode):null;
   if(!ref)return;
   var d=document.createElement("div");
   d.innerHTML='<div class="settings-section" id="jamb-admin-sec"><div class="settings-section-title">💳 JAMB payments</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px" id="jamb-admin-sub">Loading…</div><div id="jamb-admin-list"></div><button class="btn btn-g" id="jamb-admin-ref" style="width:100%;justify-content:center;margin-top:6px">Refresh</button></div>';
