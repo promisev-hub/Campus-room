@@ -46,18 +46,23 @@ document.addEventListener("click",function(e){
 });
 var SUBJ=[["english","English"],["mathematics","Mathematics"],["physics","Physics"],["chemistry","Chemistry"],["biology","Biology"],["government","Government"],["economics","Economics"],["novels","Literature novels"],["crk","CRK"],["irk","IRK"],["geography","Geography"],["commerce","Commerce"],["accounting","Accounting"],["agriculture","Agriculture"],["civiledu","Civic Education"],["history","History"]];
 function isAsp(){try{return typeof CU!=="undefined"&&CU&&CU.role==="Aspirant"}catch(e){return false}}
+var ROW='display:flex;align-items:center;padding:14px 4px;border-bottom:1px solid var(--border);cursor:pointer';
 function aspSection(){
   var tp=document.getElementById("tp-ter"),has=document.getElementById("jamb-sec");
   if(!tp)return;
   if(!isAsp()){if(has)has.remove();return}
-  if(has)return;
-  var chips=SUBJ.map(function(s){return '<button type="button" class="cr-tch" data-jamb-open="1" data-subject="'+s[0]+'">'+s[1]+'</button>'}).join("");
-  var d=document.createElement("div");
-  d.innerHTML='<div id="jamb-sec" style="margin:12px 0;padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--card)"><div style="font-weight:700;font-size:16px">🎓 JAMB Practice</div><div style="font-size:12px;color:var(--muted);margin:4px 0 12px">Pick a subject and take a timed test of past questions.</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+chips+'<button type="button" class="cr-tch" data-jamb-open="1" data-subject="">More subjects</button></div></div>';
-  var el=d.firstChild,hint=document.getElementById("cr-thint");
-  if(hint&&hint.parentNode===tp)tp.insertBefore(el,hint.nextSibling);else tp.insertBefore(el,tp.firstChild);
+  if(has){if(tp.lastElementChild!==has)tp.appendChild(has);return}
+  var rows=SUBJ.map(function(s){
+    return '<div data-jamb-open="1" data-subject="'+s[0]+'" style="'+ROW+'"><span style="flex:1;font-size:15px">'+s[1]+'</span><span style="color:var(--muted)">&rsaquo;</span></div>';
+  }).join("");
+  rows+='<div data-jamb-open="1" data-subject="" style="'+ROW+'"><span style="flex:1;font-size:15px">More subjects</span><span style="color:var(--muted)">&rsaquo;</span></div>';
+  var el=document.createElement("div");
+  el.id="jamb-sec";
+  el.style.cssText="margin:22px 0 90px";
+  el.innerHTML='<div class="cr-tl">🎓 JAMB Practice</div><div style="font-size:12px;color:var(--muted);margin:0 0 6px">Pick a subject for a timed test of past questions.</div>'+rows;
+  tp.appendChild(el);
 }
-var adminState=null,checking=false;
+var adminState=null,checking=false,lastTry=0;
 function render(list){
   var sub=document.getElementById("jamb-admin-sub"),box=document.getElementById("jamb-admin-list");
   if(!sub||!box)return;
@@ -71,24 +76,32 @@ function loadList(){
   authFetch({action:"list"}).then(function(j){render(j.data||[])}).catch(function(){});
 }
 function adminSection(){
-  var tab=document;
+  var tab=document.getElementById("tab-settings");
   if(!tab||adminState===false)return;
   if(adminState===null){
-    if(checking)return;
-    checking=true;
+    if(checking||Date.now()-lastTry<10000)return;
+    checking=true;lastTry=Date.now();
     whenUser(function(){
-      authFetch({action:"status"}).then(function(j){adminState=!!j.admin;checking=false}).catch(function(){checking=false});
+      authFetch({action:"status"}).then(function(j){
+        checking=false;
+        if(j&&typeof j.admin==="boolean")adminState=j.admin;
+      }).catch(function(){checking=false});
     });
     return;
   }
   if(document.getElementById("jamb-admin-sec"))return;
-  var si=document.querySelector(".settings-item");var ref=si?(si.closest(".settings-section")||si.parentNode):null;
-  if(!ref)return;
   var d=document.createElement("div");
-  d.innerHTML='<div class="settings-section" id="jamb-admin-sec"><div class="settings-section-title">💳 JAMB payments</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px" id="jamb-admin-sub">Loading…</div><div id="jamb-admin-list"></div><button class="btn btn-g" id="jamb-admin-ref" style="width:100%;justify-content:center;margin-top:6px">Refresh</button></div>';
-  ref.parentNode.insertBefore(d.firstChild,ref);
+  d.innerHTML='<div id="jamb-admin-sec" style="margin:12px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--card)"><div style="font-weight:700;font-size:16px">💳 JAMB payments</div><div style="font-size:12px;color:var(--muted);margin:4px 0 6px" id="jamb-admin-sub">Loading…</div><div id="jamb-admin-list"></div><button class="btn btn-g" id="jamb-admin-ref" style="width:100%;justify-content:center;margin-top:6px">Refresh</button></div>';
+  tab.insertBefore(d.firstChild, tab.firstChild);
   loadList();
 }
+try{
+  firebase.auth().onAuthStateChanged(function(){
+    adminState=null;lastTry=0;checking=false;
+    var e=document.getElementById("jamb-admin-sec");
+    if(e)e.remove();
+  });
+}catch(e){}
 setInterval(function(){aspSection();adminSection()},1000);
 setInterval(function(){if(document.visibilityState==="visible")loadList()},30000);
 })();
