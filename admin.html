@@ -29,7 +29,7 @@ a{color:#6ea8ff;text-decoration:none}
 <script>
 var FB_CFG = {   apiKey: "AIzaSyD3QItVGENqGHpeiWwYBU4jUDG9YFjg9-0",  authDomain: "campus-room-d1081.firebaseapp.com",  projectId: "campus-room-d1081",  storageBucket: "campus-room-d1081.firebasestorage.app",  messagingSenderId: "382384472868",  appId: "1:382384472868:web:78f628414df48d382c29b1" };
 var app=document.getElementById('app'),U=null,tab='pending',timer=null,ME={},USERS=null;
-var TABS=[['pending','Payments'],['history','History'],['grant','Grant access'],['users','Users'],['announce','Announce'],['market','Market']];
+var TABS=[['pending','Payments'],['history','History'],['grant','Grant access'],['users','Users'],['announce','Announce'],['reports','Reports'],['market','Market']];
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function call(url,body){
   return U.getIdToken().then(function(t){
@@ -75,6 +75,7 @@ function go(t,quiet){
   if(t==='grant')return grantView(v);
   if(t==='announce')return announceView(v);
   if(t==='users')return usersView(v);
+  if(t==='reports')return reportsView(v);
   if(t==='market')return marketView(v);
   if(!quiet)v.innerHTML='<div class="card">Loading...</div>';
   api({action:'list',status:t}).then(function(j){
@@ -143,4 +144,4 @@ function renderUsers(){
   }).join('')+(rows.length>100?'<p class="sm">Showing 100 of '+rows.length+'. Search to narrow.</p>':'');
 }
 boot();
-</script><script src="admin-market.js"></script></body></html>
+</script><script src="admin-market.js"></script><script src="admin-reports.js"></script></body></html>

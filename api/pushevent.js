@@ -5,7 +5,7 @@ module.exports = async (req, res) => {
   let user;
   try { user = await J.S.authUser(req); }
   catch (e) { return res.status(401).json({ error: 'Please sign in' }); }
-  const b = J.parse(req);
+  const b = J.parse(req); { const o = await require('./_report')(J, user, b); if (o) return res.status(o._s || 200).json(o); }
   const to = String(b.toUid || '');
   if (!to || to === user.uid || to.length > 128) return res.status(400).json({ error: 'Bad request' });
   const hour = new Date().toISOString().slice(0, 13);
