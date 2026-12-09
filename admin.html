@@ -6,19 +6,21 @@
 *{box-sizing:border-box}
 body{margin:0;background:#070b16;color:#e8ecf5;font-family:system-ui,sans-serif;padding:0 14px 40px;max-width:640px;margin:auto}
 h2{margin:6px 0}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #26314d;background:#101830;color:#e8ecf5;font-size:16px}
+input,select,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #26314d;background:#101830;color:#e8ecf5;font-size:16px;font-family:inherit}
+textarea{min-height:90px}
 button.p{background:#3b82f6;border:0;font-weight:600}
 button.g{background:#101830}
 .top{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #1f2a47;margin-bottom:10px}
 .top small{color:#9fb0d6}
-.tabs{display:flex;gap:6px;margin:6px 0 10px}
-.tabs button{margin:0;padding:10px 6px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:6px 0 10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tabs button{margin:0;padding:10px 14px;font-size:14px;width:auto;flex:0 0 auto;white-space:nowrap}
 .tabs button.on{background:#1a2a55;border-color:#3b82f6}
 .card{background:#0d1426;border:1px solid #1f2a47;border-radius:12px;padding:12px;margin:10px 0}
 .sm{color:#9fb0d6;font-size:13px}
 .row{display:flex;gap:8px}
 .row button{margin:0}
 .ok{color:#22c55e}.no{color:#ef4444}
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;background:#1a2a55;font-size:12px;margin-left:6px}
 a{color:#6ea8ff;text-decoration:none}
 </style></head><body>
 <div id="app"><h2>Loading...</h2></div>
@@ -26,13 +28,16 @@ a{color:#6ea8ff;text-decoration:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 var FB_CFG = {   apiKey: "AIzaSyD3QItVGENqGHpeiWwYBU4jUDG9YFjg9-0",  authDomain: "campus-room-d1081.firebaseapp.com",  projectId: "campus-room-d1081",  storageBucket: "campus-room-d1081.firebasestorage.app",  messagingSenderId: "382384472868",  appId: "1:382384472868:web:78f628414df48d382c29b1" };
-var app=document.getElementById('app'),U=null,tab='pending',timer=null,ME={};
+var app=document.getElementById('app'),U=null,tab='pending',timer=null,ME={},USERS=null;
+var TABS=[['pending','Payments'],['history','History'],['grant','Grant access'],['users','Users'],['announce','Announce']];
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function api(body){
+function call(url,body){
   return U.getIdToken().then(function(t){
-    return fetch('/api/jamb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});
   }).then(function(r){return r.json().then(function(j){j._s=r.status;return j})});
 }
+function api(body){return call('/api/jamb',body)}
+function adm(body){return call('/api/admin',body)}
 function login(msg){
   clearInterval(timer);
   app.innerHTML='<div class="top"><h2>CampusRoom Admin</h2></div>'+(msg?'<div class="card">'+esc(msg)+'</div>':'')+
@@ -57,20 +62,19 @@ function boot(){
   });
 }
 function shell(){
-  app.innerHTML='<div class="top"><div><h2>CampusRoom Admin</h2><small>'+esc(ME.email||'')+'</small></div><a href="#" onclick="out();return false">Sign out</a></div>'+
-  '<div class="tabs"><button id="t-pending" onclick="go(\'pending\')">Payments</button><button id="t-history" onclick="go(\'history\')">History</button><button id="t-grant" onclick="go(\'grant\')">Grant access</button></div><div id="view"></div>';
+  var tb=TABS.map(function(t){return '<button id="t-'+t[0]+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+  app.innerHTML='<div class="top"><div><h2>CampusRoom Admin</h2><small>'+esc(ME.email||'')+'</small></div><a href="#" onclick="out();return false">Sign out</a></div><div class="tabs">'+tb+'</div><div id="view"></div>';
   go(tab);
   clearInterval(timer);
   timer=setInterval(function(){if(document.visibilityState==='visible'&&tab==='pending')go('pending',true)},30000);
 }
 function go(t,quiet){
   tab=t;
-  ['pending','history','grant'].forEach(function(k){var b=document.getElementById('t-'+k);if(b)b.className=(k===t?'on':'')});
+  TABS.forEach(function(x){var b=document.getElementById('t-'+x[0]);if(b)b.className=(x[0]===t?'on':'')});
   var v=document.getElementById('view');if(!v)return;
-  if(t==='grant'){
-    v.innerHTML='<div class="card"><b>Give someone JAMB Practice</b><p class="sm">Enter the email they signed up with.</p><input id="ge" type="email" placeholder="Student email"><select id="gd"><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select><button class="p" onclick="grant()">Give access</button><div id="gm"></div></div>';
-    return;
-  }
+  if(t==='grant')return grantView(v);
+  if(t==='announce')return announceView(v);
+  if(t==='users')return usersView(v);
   if(!quiet)v.innerHTML='<div class="card">Loading...</div>';
   api({action:'list',status:t}).then(function(j){
     if(!j.data){v.innerHTML='<div class="card">'+esc(j.error||'Could not load')+'</div>';return}
@@ -93,11 +97,49 @@ function decide(id,d){
   if(!confirm((d==='approve'?'Approve':'Reject')+' this payment?'))return;
   api({action:'decide',id:id,decision:d}).then(function(){go('pending')}).catch(function(){go('pending')});
 }
+function grantView(v){
+  v.innerHTML='<div class="card"><b>Give someone JAMB Practice</b><p class="sm">Enter the email they signed up with.</p><input id="ge" type="email" placeholder="Student email"><select id="gd"><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select><button class="p" onclick="grant()">Give access</button><div id="gm"></div></div>';
+}
 function grant(){
   var e=document.getElementById('ge').value,d=document.getElementById('gd').value,m=document.getElementById('gm');
   api({action:'grant',email:e,days:d}).then(function(j){
     m.innerHTML=j.ok?'<p class="ok">Done. Access until '+esc(new Date(j.until).toLocaleDateString())+'.</p>':'<p class="no">'+esc(j.error||'Failed')+'</p>';
   }).catch(function(){m.innerHTML='<p class="no">Network error.</p>'});
+}
+function announceView(v){
+  v.innerHTML='<div class="card"><b>Send an announcement</b><p class="sm">It goes as a phone notification to everyone who allowed notifications.</p><select id="aa"><option value="all">Everyone</option><option value="Aspirant">Aspirants</option><option value="Student">Students</option><option value="Alumni">Alumni</option><option value="Lecturer">Lecturers</option></select><input id="at" maxlength="80" placeholder="Title"><textarea id="ab" maxlength="200" placeholder="Message (up to 200 characters)"></textarea><button class="p" onclick="announce()">Send</button><div id="am"></div></div>';
+}
+function announce(){
+  var a=document.getElementById('aa').value,t=document.getElementById('at').value,b=document.getElementById('ab').value,m=document.getElementById('am');
+  if(!t.trim()||!b.trim()){m.innerHTML='<p class="no">Enter a title and a message.</p>';return}
+  if(!confirm('Send this to '+(a==='all'?'everyone':a+'s')+'?'))return;
+  m.innerHTML='<p class="sm">Sending...</p>';
+  adm({action:'announce',audience:a,title:t,body:b}).then(function(j){
+    m.innerHTML=j.ok?'<p class="ok">Sent to '+j.sent+' of '+j.phones+' phones.</p>':'<p class="no">'+esc(j.error||'Failed')+'</p>';
+  }).catch(function(){m.innerHTML='<p class="no">Network error.</p>'});
+}
+function usersView(v){
+  v.innerHTML='<div id="ucount" class="sm">Loading...</div><input id="us" placeholder="Search name, email or username" oninput="renderUsers()"><select id="ur" onchange="renderUsers()"><option value="">All roles</option><option>Aspirant</option><option>Student</option><option>Alumni</option><option>Lecturer</option></select><div id="ulist"></div>';
+  if(USERS){renderUsers();return}
+  adm({action:'users'}).then(function(j){
+    if(!j.data){document.getElementById('ucount').textContent=j.error||'Could not load';return}
+    USERS=j.data;renderUsers();
+  }).catch(function(){var c=document.getElementById('ucount');if(c)c.textContent='Network error'});
+}
+function renderUsers(){
+  var c=document.getElementById('ucount'),l=document.getElementById('ulist');
+  if(!USERS||!c||!l)return;
+  var cnt={};USERS.forEach(function(u){var r=u.role||'No role';cnt[r]=(cnt[r]||0)+1});
+  c.textContent=USERS.length+' users · '+Object.keys(cnt).map(function(k){return k+': '+cnt[k]}).join(' · ');
+  var q=(document.getElementById('us').value||'').toLowerCase(),r=document.getElementById('ur').value;
+  var rows=USERS.filter(function(u){
+    if(r&&u.role!==r)return false;
+    if(!q)return true;
+    return (u.name+' '+u.email+' '+u.username).toLowerCase().indexOf(q)>-1;
+  });
+  l.innerHTML=rows.slice(0,100).map(function(u){
+    return '<div class="card"><b>'+esc(u.name||'(no name)')+'</b><span class="chip">'+esc(u.role||'No role')+'</span>'+(u.disabled?'<span class="chip no">disabled</span>':'')+'<div class="sm">'+esc(u.email)+(u.username?' · @'+esc(u.username):'')+'<br>Joined '+esc(u.created?new Date(u.created).toLocaleDateString():'?')+' · Last seen '+esc(u.lastSignIn?new Date(u.lastSignIn).toLocaleDateString():'?')+'</div></div>';
+  }).join('')+(rows.length>100?'<p class="sm">Showing 100 of '+rows.length+'. Search to narrow.</p>':'');
 }
 boot();
 </script></body></html>
