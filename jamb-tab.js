@@ -102,6 +102,6 @@ try{
     if(e)e.remove();
   });
 }catch(e){}
-setInterval(function(){aspSection();adminSection()},1000);
+setInterval(function(){aspSection()},1000);
 setInterval(function(){if(document.visibilityState==="visible")loadList()},30000);
 })();
