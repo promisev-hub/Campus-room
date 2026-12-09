@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   catch (e) { return res.status(401).json({ error: 'Please sign in' }); }
   if (!J.isAdmin(user.uid)) return res.status(403).json({ error: 'Admin only' });
   const b = J.parse(req);
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', 'no-store'); { const o = await require('./_adminbiz')(J, b); if (o) return res.status(o._s || 200).json(o); }
   try {
     if (b.action === 'users') {
       const r = await Promise.all([J.S.admin.auth().listUsers(1000), J.fdb.collection('users').limit(1000).get()]);
