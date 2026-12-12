@@ -1,5 +1,6 @@
 const J = require('./_jamb');
 module.exports = async (req, res) => {
+  if (req.query && req.query.tick) return require('./_tick')(req, res);
   if (J.S.cors(req, res)) return;
   let user;
   try { user = await J.S.authUser(req); }

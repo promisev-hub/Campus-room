@@ -1,7 +1,7 @@
 // CampusRoom Service Worker v2
 // Bump VERSION on every deploy (and whenever you replace the logo or icons).
 // Old caches are deleted automatically.
-const VERSION = 'cr-2026-12-09-jamb8';
+const VERSION = 'cr-2026-12-10-alerts';
 const CACHE = 'campusroom-' + VERSION;
 
 // Set to true for the FIRST deploy only. Phones stuck on the old cached app
@@ -139,7 +139,7 @@ self.addEventListener('push', (event) => {
       { action: 'close', title: 'Dismiss' }
     ]
   };
-  event.waitUntil(self.registration.showNotification(data.title || 'CampusRoom', options));
+  if (data.always === '1') { options.requireInteraction = true; options.vibrate = [500, 200, 500, 200, 500, 200, 500]; } if (data.tag) { options.tag = data.tag; options.renotify = true; } event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) { if (data.always !== '1' && list.some(function (c) { return c.visibilityState === 'visible'; })) return; return self.registration.showNotification(data.title || 'CampusRoom', options); }));
 });
 
 // Notification click

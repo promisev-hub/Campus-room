@@ -50,3 +50,48 @@ window.crPushEvent=function(toUid,type,text){
   }catch(e){}
 };
 })();
+(function(){
+function post(body){
+  var u=firebase.auth().currentUser;
+  if(!u)return;
+  u.getIdToken().then(function(t){
+    fetch("/api/pushevent",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)}).catch(function(){});
+  });
+}
+try{
+  var CR=firebase.firestore.CollectionReference;
+  if(CR&&!CR.prototype._pm){
+    var oa=CR.prototype.add;
+    CR.prototype.add=function(data){
+      var p=oa.apply(this,arguments);
+      try{
+        var par=this.parent;
+        if(this.id==="messages"&&par&&par.parent&&par.parent.id==="chats"&&data){
+          var chatId=par.id;
+          var text=data.text||(data.imgURL?"📷 Photo":data.vidURL?"🎬 Video":"New message");
+          p.then(function(){post({action:"message",chatId:chatId,text:String(text).slice(0,100)})}).catch(function(){});
+        }
+      }catch(e){}
+      return p;
+    };
+    CR.prototype._pm=1;
+  }
+}catch(e){}
+function syncSched(){
+  try{
+    if(typeof CU==="undefined"||!CU||!Array.isArray(CU.mySchedule))return;
+    post({action:"sched_sync",items:CU.mySchedule.map(function(x){return {day:x.day,time:x.time,course:x.course}})});
+  }catch(e){}
+}
+function wrap(name){
+  var o=window[name];
+  if(typeof o!=="function"||o._w)return;
+  var w=async function(){var r=await o.apply(this,arguments);setTimeout(syncSched,500);return r};
+  w._w=1;
+  window[name]=w;
+}
+wrap("addMySchedule");
+wrap("removeMySchedule");
+var did=false;
+firebase.auth().onAuthStateChanged(function(u){if(u&&!did){did=true;setTimeout(syncSched,6000)}});
+})();

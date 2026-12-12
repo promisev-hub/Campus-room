@@ -29,7 +29,7 @@ async function useQuestions(u, n) {
 async function saveToken(u, token) {
   await fdb.doc('pushTokens/' + u).set({ tokens: FV.arrayUnion(token), updatedAt: Date.now() }, { merge: true });
 }
-async function push(uid, title, body) {
+async function push(uid, title, body, extra) {
   try {
     if (!uid) return;
     const ref = fdb.doc('pushTokens/' + uid);
@@ -38,7 +38,7 @@ async function push(uid, title, body) {
     if (!tokens.length) return;
     const r = await S.admin.messaging().sendEachForMulticast({
       tokens: tokens,
-      data: { title: String(title), body: String(body), url: '/' },
+      data: Object.assign({ title: String(title), body: String(body), url: '/' }, extra || {}),
       webpush: { headers: { Urgency: 'high', TTL: '86400' } }
     });
     const bad = [];

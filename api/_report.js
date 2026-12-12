@@ -1,4 +1,5 @@
 module.exports = async function (J, user, b) {
+  { const m = await require('./_msg')(J, user, b); if (m) return m; }
   if (b.action !== 'report') return null;
   try {
     const kind = b.kind === 'user' ? 'user' : 'post';
