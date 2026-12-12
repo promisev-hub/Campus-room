@@ -1,67 +1,163 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JAMB Practice</title><script>if(location.search.indexOf("embed=1")>-1)document.write("<style>body>a{display:none}</style>")</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JAMB Practice</title>
+<link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>if(location.search.indexOf("embed=1")>-1)document.documentElement.className="emb";</script>
 <style>
-body{margin:0;background:#070b16;color:#e8ecf5;font-family:system-ui,sans-serif;padding:16px;max-width:600px;margin:auto}
-a{color:#6ea8ff;text-decoration:none}
-h2{margin:12px 0}
-select,button,input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #26314d;background:#101830;color:#e8ecf5;font-size:16px}
-button.p{background:#3b82f6;border:0;font-weight:600}
-.o{display:block;text-align:left;margin:8px 0}
-.sel{border-color:#3b82f6;background:#1a2a55}
-.ok{border-color:#22c55e;background:#12301f}
-.bad{border-color:#ef4444;background:#3a1519}
-.bar{display:flex;justify-content:space-between;color:#9fb0d6;font-size:14px}
-.card{background:#0d1426;border:1px solid #1f2a47;border-radius:12px;padding:12px;margin:10px 0}
-.sm{color:#9fb0d6;font-size:13px}
-.pre{white-space:pre-wrap}
-img{max-width:100%;border-radius:8px}
+:root{--bg:#070b16;--card:#0d1426;--border:#1f2a47;--muted:#9fb0d6;--off:#e8ecf5;--plight:#6ea8ff;--purple:#6d5dfc;--p2:#3b82f6;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--off);font-family:var(--appfont,system-ui,sans-serif);padding:0 16px calc(110px + env(safe-area-inset-bottom));max-width:640px;margin:auto;font-size:calc(15px * var(--fs,1));-webkit-tap-highlight-color:transparent}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 0}
+.hd img{width:30px;height:30px;border-radius:8px}
+.hd b{font-family:var(--fd,inherit)}
+.hd .sub{color:var(--muted)}
+.hd a{margin-left:auto;color:var(--plight);text-decoration:none;font-size:14px}
+html.emb .hd{display:none}
+.hero{border-radius:20px;padding:18px;margin:12px 0 4px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--p2));box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hero h1{margin:0 0 4px;font-family:var(--fd,inherit);font-size:calc(23px * var(--fs,1))}
+.hero p{margin:0;opacity:.92;font-size:calc(13px * var(--fs,1));line-height:1.45}
+.pill{display:inline-block;margin-top:12px;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px;font-size:calc(12px * var(--fs,1));font-weight:700}
+.lbl{font-size:calc(11.5px * var(--fs,1));font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--off);font-family:inherit;font-size:calc(14px * var(--fs,1));text-align:left;cursor:pointer}
+.tile .ti{font-size:20px}
+.tile.on{border-color:transparent;background:linear-gradient(135deg,var(--purple),var(--p2));color:#fff}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--off);font-family:inherit;font-size:calc(14px * var(--fs,1));cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--purple),var(--p2));border-color:transparent;color:#fff;font-weight:700}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border);z-index:5}
+.dock .in{display:flex;gap:10px;max-width:608px;margin:auto}
+.dock .in>*{flex:1}
+.cta{padding:14px;border-radius:var(--btn-rad,14px);border:0;color:var(--btn-fg,#fff);font-weight:700;font-family:inherit;font-size:calc(16px * var(--fs,1));background:var(--btn-bg,linear-gradient(135deg,var(--purple),var(--p2)));box-shadow:var(--btn-sh,none);cursor:pointer}
+.cta:disabled{opacity:.5}
+.ghost{padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--off);font-family:inherit;font-size:calc(16px * var(--fs,1));cursor:pointer}
+.ghost:disabled{opacity:.4}
+.tbar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 8px}
+.qn{font-weight:700}
+.tm{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-weight:700;font-variant-numeric:tabular-nums}
+.tm.low{color:#fff;background:var(--bad);border-color:transparent}
+.prog{height:6px;border-radius:3px;background:var(--card);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--p2));transition:width .25s}
+.dots{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px}
+.dot{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:12px;font-family:inherit;cursor:pointer}
+.dot.done{border-color:var(--p2);color:var(--off)}
+.dot.cur{background:linear-gradient(135deg,var(--purple),var(--p2));color:#fff;border-color:transparent}
+.qcard{margin:14px 0;padding:16px;border-radius:18px;border:1px solid var(--border);background:var(--card)}
+.qcard img{max-width:100%;border-radius:10px;margin-bottom:10px}
+.pass{color:var(--muted);font-size:calc(13.5px * var(--fs,1));line-height:1.5;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.qt{font-family:var(--fd,inherit);font-size:calc(17px * var(--fs,1));line-height:1.5;font-weight:600}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin:8px 0;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--off);font-family:inherit;font-size:calc(15px * var(--fs,1));cursor:pointer}
+.opt .ol{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);font-weight:700;font-size:13px}
+.opt.sel{border-color:var(--p2);box-shadow:0 0 0 1px var(--p2) inset}
+.opt.sel .ol{background:linear-gradient(135deg,var(--purple),var(--p2));color:#fff;border-color:transparent}
+.ring{width:150px;height:150px;border-radius:50%;margin:22px auto 10px;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--p2) calc(var(--p) * 1%),var(--card) 0)}
+.ring div{width:118px;height:118px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:30px;font-family:var(--fd,inherit)}
+.ring small{color:var(--muted)}
+.msg{text-align:center;font-family:var(--fd,inherit);font-size:calc(18px * var(--fs,1));margin:4px 0 12px}
+.stats{display:flex;gap:10px;margin:10px 0}
+.stat{flex:1;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:calc(12px * var(--fs,1))}
+.stat b{display:block;font-size:20px;color:var(--off)}
+.rv{padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--card);margin:10px 0}
+.rv .y{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:calc(14px * var(--fs,1));border:1px solid}
+.rv .y.no{border-color:var(--bad);background:rgba(239,68,68,.12)}
+.rv .y.ok{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.rv .ex{margin-top:8px;color:var(--muted);font-size:calc(13px * var(--fs,1));line-height:1.45}
+.in{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--off);font-size:16px;font-family:inherit;margin:6px 0;outline:none}
+.in:focus{border-color:var(--plight)}
+.card{padding:16px;border-radius:18px;border:1px solid var(--border);background:var(--card);margin:12px 0}
+.price{font-family:var(--fd,inherit);font-size:calc(28px * var(--fs,1));font-weight:800}
+.bank{white-space:pre-wrap;margin:8px 0;line-height:1.5}
+.note{padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--border);margin:12px 0;color:var(--muted)}
+.cp{padding:9px 14px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--plight);font-family:inherit;cursor:pointer}
 </style></head><body>
-<a href="/">&larr; Back</a>
-<div id="app"><h2>Loading...</h2></div>
+<div class="hd"><img src="/icon-192.png" alt=""><b>CampusRoom</b><span class="sub">JAMB Practice</span><a href="/">&larr; Back</a></div>
+<div id="app"><div class="note">Loading...</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
+/* theme sync: copy the app's colours, fonts and button style when opened inside it */
+(function(){
+  try{
+    if(window.parent===window)return;
+    var pw=window.parent,pd=pw.document,names={},root=document.documentElement;
+    function addFont(h){if(/fonts\.googleapis/.test(h)){var c=document.createElement("link");c.rel="stylesheet";c.href=h;document.head.appendChild(c)}}
+    for(var i=0;i<pd.styleSheets.length;i++){
+      var rules;try{rules=pd.styleSheets[i].cssRules}catch(e){continue}
+      for(var j=0;j<rules.length;j++){
+        var r=rules[j];
+        if(r.type===3&&r.href)addFont(r.href);
+        if(r.selectorText&&/(^|,)\s*:root\s*(,|$)/.test(r.selectorText)){
+          for(var k=0;k<r.style.length;k++){var n=r.style[k];if(n.indexOf("--")===0)names[n]=1}
+        }
+      }
+    }
+    ["--btn-bg","--btn-fg","--btn-sh","--btn-rad"].forEach(function(n){names[n]=1});
+    var cs=pw.getComputedStyle(pd.documentElement);
+    Object.keys(names).forEach(function(n){var v=cs.getPropertyValue(n);if(v&&v.trim())root.style.setProperty(n,v.trim())});
+    var ls=pd.querySelectorAll('link[rel="stylesheet"]');
+    for(var m=0;m<ls.length;m++)addFont(ls[m].href);
+    root.style.setProperty("--appfont",pw.getComputedStyle(pd.body).fontFamily);
+  }catch(e){}
+})();
 var FB_CFG = {   apiKey: "AIzaSyD3QItVGENqGHpeiWwYBU4jUDG9YFjg9-0",  authDomain: "campus-room-d1081.firebaseapp.com",  projectId: "campus-room-d1081",  storageBucket: "campus-room-d1081.firebasestorage.app",  messagingSenderId: "382384472868",  appId: "1:382384472868:web:78f628414df48d382c29b1" };
-var app=document.getElementById('app'),Q=[],A=[],I=0,T=0,timer=null,N=10,U=null,ST={};
-var S=[['english','English Language'],['mathematics','Mathematics'],['physics','Physics'],['chemistry','Chemistry'],['biology','Biology'],['government','Government'],['economics','Economics'],['englishlit','English Literature (general)'],['crk','CRK'],['irk','IRK'],['geography','Geography'],['commerce','Commerce'],['accounting','Accounting'],['agriculture','Agriculture'],['civiledu','Civic Education'],['history','History'],['fineart','Fine Art'],['music','Music'],['computer','Computer Studies'],['homeeconomics','Home Economics'],['currentaffairs','Current Affairs'],['gscience','General Science'],['hausa','Hausa'],['igbo','Igbo'],['yoruba','Yoruba'],['arabic','Arabic Studies'],['insurance','Insurance']];
+var app=document.getElementById('app'),Q=[],A=[],I=0,T=0,timer=null,N=10,PAGE=1,SEL='',U=null,ST={};
+var S=[['english','English','📖'],['mathematics','Mathematics','➗'],['physics','Physics','⚛️'],['chemistry','Chemistry','🧪'],['biology','Biology','🧬'],['government','Government','🏛️'],['economics','Economics','📈'],['__novels','Literature novels','📚'],['crk','CRK','✝️'],['irk','IRK','☪️'],['geography','Geography','🌍'],['commerce','Commerce','🛒'],['accounting','Accounting','🧾'],['agriculture','Agriculture','🌾'],['civiledu','Civic Education','🤝'],['history','History','📜'],['computer','Computer Studies','💻'],['currentaffairs','Current Affairs','📰'],['fineart','Fine Art','🎨'],['music','Music','🎵'],['homeeconomics','Home Economics','🍳'],['gscience','General Science','🔬'],['yoruba','Yoruba','🗣️'],['igbo','Igbo','🗣️'],['hausa','Hausa','🗣️'],['arabic','Arabic','🕌'],['insurance','Insurance','🛡️']];
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function api(url,body){
+function dt(ms){return new Date(ms).toLocaleDateString()}
+function fmt(t){var m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s}
+function hero(t,s,pill){return '<div class="hero"><h1>'+esc(t)+'</h1>'+(s?'<p>'+esc(s)+'</p>':'')+(pill?'<span class="pill">'+esc(pill)+'</span>':'')+'</div>'}
+function api(url,body,ms){
+  var c=new AbortController(),tm=setTimeout(function(){c.abort()},ms||30000);
   return U.getIdToken().then(function(t){
-    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});
-  }).then(function(r){return r.json().then(function(j){j._s=r.status;return j})});
+    return fetch(url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body||{})});
+  }).then(function(r){return r.json().then(function(j){clearTimeout(tm);j._s=r.status;return j})}).catch(function(e){clearTimeout(tm);throw e});
 }
 function boot(){
   try{firebase.initializeApp(FB_CFG)}catch(e){}
   firebase.auth().onAuthStateChanged(function(u){
     U=u;
-    if(!u){app.innerHTML='<h2>JAMB Practice</h2><div class="card">Please sign in to CampusRoom first, then come back here.</div><a href="/"><button class="p">Open CampusRoom</button></a>';return}
+    if(!u){app.innerHTML=hero('JAMB Practice','Sign in to CampusRoom first, then come back here.','')+'<div class="card"><a href="/"><button class="cta" style="width:100%">Open CampusRoom</button></a></div>';return}
     refresh();
   });
 }
 function refresh(){
   clearInterval(timer);
-  app.innerHTML='<h2>Loading...</h2>';
+  app.innerHTML='<div class="note">Loading...</div>';
   api('/api/jamb',{action:'status'}).then(function(j){
-    if(j.error){app.innerHTML='<h2>JAMB Practice</h2><div class="card">'+esc(j.error)+'</div><button onclick="refresh()">Try again</button>';return}
+    if(j.error){app.innerHTML=hero('JAMB Practice','','')+'<div class="note">'+esc(j.error)+'</div><div class="card"><button class="cta" data-act="retry" style="width:100%">Try again</button></div>';return}
     ST=j;
-    if(j.admin)admin();else if(location.search.indexOf('showpay=1')>-1)locked();else if(j.active&&/[?&]subject=/.test(location.search)){var m=location.search.match(/subject=([a-z]+)/);N=10;if(m[1]==='novels')novels();else load({subject:m[1],limit:10,page:1})}else if(j.active)menu();else locked();
-  }).catch(function(){app.innerHTML='<h2>Network error</h2><button onclick="refresh()">Try again</button>'});
+    var m=location.search.match(/subject=([a-z]+)/);
+    if(!j.admin&&/showpay=1/.test(location.search))locked();
+    else if(j.active&&m){SEL=m[1]==='novels'?'__novels':m[1];N=10;PAGE=1;begin()}
+    else if(j.active)menu();
+    else locked();
+  }).catch(function(){app.innerHTML=hero('JAMB Practice','','')+'<div class="note">Network problem. Check your connection.</div><div class="card"><button class="cta" data-act="retry" style="width:100%">Try again</button></div>'});
 }
-function adminBtn(){return ST.admin?'<button onclick="admin()">Approve payments (admin)</button>':''}
+function seg(name,vals,cur,prefix){
+  return '<div class="seg" data-seg="'+name+'">'+vals.map(function(v){return '<button data-v="'+v+'" class="'+(String(v)===String(cur)?'on':'')+'">'+prefix+v+'</button>'}).join('')+'</div>';
+}
+function menu(msg){
+  clearInterval(timer);
+  var until=ST.mode==='existing'?'Free for early members':ST.mode==='trial'?'Free trial until '+dt(ST.expiresAt):ST.expiresAt?'Access until '+dt(ST.expiresAt):'Full access';
+  var tiles=S.map(function(s){return '<button class="tile'+(SEL===s[0]?' on':'')+'" data-s="'+s[0]+'"><span class="ti">'+s[2]+'</span><span>'+esc(s[1])+'</span></button>'}).join('');
+  app.innerHTML=hero('JAMB Practice','Timed tests from real past questions.',until)+(msg?'<div class="note">'+esc(msg)+'</div>':'')+
+    '<div class="lbl">Subject</div><div class="tiles">'+tiles+'</div>'+
+    '<div class="lbl">Questions</div>'+seg('cnt',[10,20,40],N,'')+
+    '<div class="lbl">Set</div>'+seg('set',[1,2,3,4,5],PAGE,'Set ')+
+    '<div class="dock"><div class="in"><button class="cta" data-act="go"'+(SEL?'':' disabled')+'>'+(SEL?'Start test':'Pick a subject')+'</button></div></div>';
+}
 function locked(msg){
-  var h='<h2>Unlock JAMB Practice</h2>';
-  if(msg)h+='<div class="card">'+esc(msg)+'</div>';
-  h+='<div class="card"><b>'+esc(ST.price||'Price not set yet')+'</b><p class="sm">Pay by bank transfer to:</p><p class="pre">'+esc(ST.bank||'Bank details not set yet')+'</p></div>';
+  var h=hero('Unlock JAMB Practice','Unlimited timed tests from real past questions.','Your free period has ended');
+  if(msg)h+='<div class="note">'+esc(msg)+'</div>';
+  h+='<div class="card"><div class="price">'+esc(ST.price||'Price not set yet')+'</div><div class="lbl" style="margin-top:14px">Pay by bank transfer to</div><div class="bank">'+esc(ST.bank||'Bank details not set yet')+'</div>'+(ST.bank?'<button class="cp" data-act="copy">Copy details</button>':'')+'</div>';
   if(ST.pending){
-    h+='<div class="card">Your payment is waiting for approval. Access starts as soon as it is approved.</div><button class="p" onclick="refresh()">Check again</button>';
+    h+='<div class="note">Your payment is waiting for approval. Access starts as soon as it is approved.</div><div class="card"><button class="cta" data-act="retry" style="width:100%">Check again</button></div>';
   }else{
-    h+='<p class="sm">After paying, enter the name on your account and the transfer reference or time.</p>'+
-    '<input id="pn" placeholder="Name on the account you paid from">'+
-    '<input id="pr" placeholder="Transfer reference or time of payment">'+
-    '<button class="p" onclick="pay()">I have paid</button>';
+    h+='<div class="lbl">After you pay</div><input class="in" id="pn" placeholder="Name on the account you paid from"><input class="in" id="pr" placeholder="Transfer reference or time of payment"><div class="dock"><div class="in"><button class="cta" data-act="pay">I have paid</button></div></div>';
   }
-  app.innerHTML=h+adminBtn();
+  app.innerHTML=h;
 }
 function pay(){
   var n=document.getElementById('pn').value,r=document.getElementById('pr').value;
@@ -70,32 +166,26 @@ function pay(){
     else locked(j.error||'Could not send. Try again.');
   }).catch(function(){locked('Network error. Try again.')});
 }
-function admin(){
-  app.innerHTML='<h2>Loading...</h2>';
-  api('/api/jamb',{action:'list'}).then(function(j){
-    if(!j.data){app.innerHTML='<div class="card">'+esc(j.error||'Could not load')+'</div><button onclick="refresh()">Refresh</button>';return}
-    var h='<h2>Pending payments</h2>';
-    if(!j.data.length)h+='<div class="card">Nothing waiting.</div>';
-    j.data.forEach(function(p){
-      h+='<div class="card"><b>'+esc(p.name)+'</b><p class="sm">Ref: '+esc(p.ref)+'<br>Amount shown: '+esc(p.amount)+'<br>'+esc(new Date(p.createdAt).toLocaleString())+'</p>'+
-      '<div style="display:flex;gap:8px"><button class="p" onclick="decide(\''+esc(p.id)+'\',\'approve\')">Approve</button><button onclick="decide(\''+esc(p.id)+'\',\'reject\')">Reject</button></div></div>';
+function begin(){
+  if(SEL==='__novels')return novels();
+  load({subject:SEL,limit:N,page:PAGE});
+}
+function failed(j){
+  if(j._s===402||j.locked){ST.active=false;locked(j.error);return true}
+  return false;
+}
+function slow(){menu('This is taking too long. Check your connection and try again.')}
+function novels(){
+  app.innerHTML='<div class="note">Loading novels...</div>';
+  api('/api/sdash',{ep:'novels'}).then(function(j){
+    if(failed(j))return;
+    if(!j.data||!j.data.length){menu(j.message||j.error||'No novels returned');return}
+    var h=hero('Literature novels','Choose a set book to practise.','');
+    j.data.forEach(function(n){
+      h+='<button class="opt" data-novel="'+Number(n.id)+'"><span class="ol">📚</span><span class="ot"><b>'+esc(n.title)+'</b><br><small style="color:var(--muted)">'+esc(n.author)+' · '+esc(n.practice_questions_count)+' questions</small></span></button>';
     });
-    app.innerHTML=h+'<button onclick="refresh()">Refresh</button>';
-  }).catch(function(){app.innerHTML='<div class="card">Network error</div><button onclick="refresh()">Refresh</button>'});
-}
-function decide(id,d){
-  api('/api/jamb',{action:'decide',id:id,decision:d}).then(function(){admin()}).catch(function(){admin()});
-}
-function menu(msg){
-  clearInterval(timer);
-  var o='<option value="__novels">Literature novels (set books)</option>';
-  S.forEach(function(s){o+='<option value="'+s[0]+'">'+s[1]+'</option>'});
-  var until=ST.mode==='existing'?'Free for early members':ST.mode==='trial'?'Free trial until '+new Date(ST.expiresAt).toLocaleDateString():ST.expiresAt?'Access until '+new Date(ST.expiresAt).toLocaleDateString():'Admin access';
-  app.innerHTML='<h2>JAMB Practice</h2><p class="sm">'+esc(until)+'</p>'+(msg?'<div class="card">'+esc(msg)+'</div>':'')+
-  '<select id="sub">'+o+'</select>'+
-  '<select id="cnt"><option value="10">10 questions</option><option value="20">20 questions</option><option value="40">40 questions</option></select>'+
-  '<select id="set"><option value="1">Set 1</option><option value="2">Set 2</option><option value="3">Set 3</option><option value="4">Set 4</option><option value="5">Set 5</option></select>'+
-  '<button class="p" onclick="start()">Start</button>'+adminBtn();
+    app.innerHTML=h+'<div class="dock"><div class="in"><button class="ghost" data-act="menu">Back</button></div></div>';
+  }).catch(slow);
 }
 function norm(q){
   var o=q.option||q.options||{};
@@ -107,70 +197,88 @@ function norm(q){
   if(!q.question&&q.text)q.question=q.text;
   return q;
 }
-function start(){
-  var s=document.getElementById('sub').value;
-  N=Number(document.getElementById('cnt').value);
-  var p=Number(document.getElementById('set').value);
-  if(s==='__novels')return novels();
-  load({subject:s,limit:N,page:p});
-}
-function failed(j){
-  if(j._s===402||j.locked){ST.active=false;locked(j.error);return true}
-  return false;
-}
-function novels(){
-  app.innerHTML='<h2>Loading novels...</h2>';
-  api('/api/sdash',{ep:'novels'}).then(function(j){
-    if(failed(j))return;
-    if(!j.data||!j.data.length){menu(j.message||j.error||'No novels returned');return}
-    var h='<h2>Choose a novel</h2>';
-    j.data.forEach(function(n){
-      h+='<button class="o" onclick="novel('+Number(n.id)+')"><b>'+esc(n.title)+'</b><br><span class="sm">'+esc(n.author)+' &middot; '+esc(n.genre)+' &middot; recommended '+esc(n.recommended_year)+' &middot; '+esc(n.practice_questions_count)+' questions</span></button>';
-    });
-    app.innerHTML=h+'<button onclick="menu()">Back</button>';
-  }).catch(function(){menu('Network error. Try again.')});
-}
-function novel(id){load({ep:'novel/q',novel_id:id,limit:N,page:1})}
 function load(body){
-  app.innerHTML='<h2>Loading questions...</h2>';
+  app.innerHTML='<div class="note">Loading questions...</div>';
   api('/api/sdash',body).then(function(j){
     if(failed(j))return;
     if(!j.data||!j.data.length){menu(j.message||j.error||'No questions returned');return}
     Q=j.data.map(norm);A=[];I=0;T=Q.length*60;
     clearInterval(timer);
-    timer=setInterval(function(){T--;var t=document.getElementById('t');if(t)t.textContent=fmt(T);if(T<=0)finish()},1000);
+    timer=setInterval(function(){T--;var t=document.getElementById('t');if(t){t.textContent=fmt(T);t.className='tm'+(T<60?' low':'')}if(T<=0)finish()},1000);
     show();
-  }).catch(function(){menu('Network error. Try again.')});
+  }).catch(slow);
 }
-function fmt(t){var m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s}
 function show(){
-  var q=Q[I],h='<div class="bar"><span>Question '+(I+1)+'/'+Q.length+'</span><span id="t">'+fmt(T)+'</span></div>';
-  h+='<div class="card">';
-  if(q.passage)h+='<p>'+esc(q.passage)+'</p>';
-  if(q.image)h+='<img src="'+esc(q.image)+'">';
-  h+='<p>'+esc(q.question)+'</p></div>';
+  var q=Q[I],pct=Math.round((I+1)/Q.length*100);
+  var dots=Q.map(function(_,i){return '<button class="dot'+(i===I?' cur':'')+(A[i]?' done':'')+'" data-i="'+i+'">'+(i+1)+'</button>'}).join('');
+  var h='<div class="tbar"><span class="qn">Question '+(I+1)+' of '+Q.length+'</span><span class="tm'+(T<60?' low':'')+'" id="t">'+fmt(T)+'</span></div><div class="prog"><i style="width:'+pct+'%"></i></div><div class="dots">'+dots+'</div>';
+  h+='<div class="qcard">'+(q.passage?'<div class="pass">'+esc(q.passage)+'</div>':'')+(q.image?'<img src="'+esc(q.image)+'" alt="">':'')+'<div class="qt">'+esc(q.question)+'</div></div>';
   ['a','b','c','d','e'].forEach(function(k){
-    if(q.option[k])h+='<button class="o'+(A[I]===k?' sel':'')+'" onclick="pick(\''+k+'\')">'+k.toUpperCase()+'. '+esc(q.option[k])+'</button>';
+    if(q.option[k])h+='<button class="opt'+(A[I]===k?' sel':'')+'" data-k="'+k+'"><span class="ol">'+k.toUpperCase()+'</span><span class="ot">'+esc(q.option[k])+'</span></button>';
   });
-  h+='<div style="display:flex;gap:8px"><button onclick="go(-1)">Prev</button>'+(I<Q.length-1?'<button onclick="go(1)">Next</button>':'<button class="p" onclick="finish()">Submit</button>')+'</div>';
+  h+='<div class="dock"><div class="in"><button class="ghost" data-nav="-1"'+(I===0?' disabled':'')+'>Previous</button>'+(I<Q.length-1?'<button class="cta" data-nav="1">Next</button>':'<button class="cta" data-act="submit">Submit</button>')+'</div></div>';
   app.innerHTML=h;
+  var cur=app.querySelector('.dot.cur');
+  if(cur&&cur.scrollIntoView)cur.scrollIntoView({inline:'center',block:'nearest'});
 }
-function pick(k){A[I]=k;show()}
-function go(d){I=Math.max(0,Math.min(Q.length-1,I+d));show()}
 function finish(){
   clearInterval(timer);
-  var sc=0,h='';
+  var sc=0,skip=0,rv='';
   Q.forEach(function(q,i){
     var right=q.answer,mine=A[i];
     if(mine===right)sc++;
     else{
-      h+='<div class="card"><p>'+(i+1)+'. '+esc(q.question)+'</p>'+
-      '<div class="bad" style="padding:8px;border-radius:8px;margin:4px 0">Your answer: '+(mine?mine.toUpperCase()+'. '+esc(q.option[mine]):'none')+'</div>'+
-      '<div class="ok" style="padding:8px;border-radius:8px">Correct: '+String(right).toUpperCase()+'. '+esc(q.option[right])+'</div>'+
-      (q.explanation?'<p class="sm">'+esc(q.explanation)+'</p>':'')+'</div>';
+      if(!mine)skip++;
+      rv+='<div class="rv"><div class="qt" style="font-size:calc(15px * var(--fs,1))">'+(i+1)+'. '+esc(q.question)+'</div>'+
+        '<div class="y no">Your answer: '+(mine?mine.toUpperCase()+'. '+esc(q.option[mine]):'none')+'</div>'+
+        '<div class="y ok">Correct: '+String(right).toUpperCase()+'. '+esc(q.option[right])+'</div>'+
+        (q.explanation?'<div class="ex">'+esc(q.explanation)+'</div>':'')+'</div>';
     }
   });
-  app.innerHTML='<h2>Score: '+sc+'/'+Q.length+'</h2>'+h+'<button class="p" onclick="menu()">New test</button>';
+  var pct=Math.round(sc/Q.length*100);
+  var msg=pct>=70?'Excellent work!':pct>=50?'Good effort. Keep practising.':'Keep going, you will improve.';
+  app.innerHTML='<div class="ring" style="--p:'+pct+'"><div><b>'+sc+'/'+Q.length+'</b><small>'+pct+'%</small></div></div><div class="msg">'+msg+'</div>'+
+    '<div class="stats"><div class="stat"><b>'+sc+'</b>Correct</div><div class="stat"><b>'+(Q.length-sc-skip)+'</b>Wrong</div><div class="stat"><b>'+skip+'</b>Skipped</div></div>'+
+    (rv?'<div class="lbl">Review</div>'+rv:'')+
+    '<div class="dock"><div class="in"><button class="cta" data-act="menu">New test</button></div></div>';
+  window.scrollTo(0,0);
 }
+app.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var el;
+  if((el=t.closest('.tile'))){
+    SEL=el.getAttribute('data-s');
+    var all=app.querySelectorAll('.tile');
+    for(var i=0;i<all.length;i++)all[i].classList.toggle('on',all[i]===el);
+    var g=app.querySelector('[data-act="go"]');
+    if(g){g.disabled=false;g.textContent='Start test'}
+    return;
+  }
+  if((el=t.closest('[data-seg]'))){
+    var b=t.closest('button');
+    if(!b)return;
+    var v=Number(b.getAttribute('data-v'));
+    if(el.getAttribute('data-seg')==='cnt')N=v;else PAGE=v;
+    var bs=el.querySelectorAll('button');
+    for(var k=0;k<bs.length;k++)bs[k].classList.toggle('on',bs[k]===b);
+    return;
+  }
+  if((el=t.closest('[data-novel]'))){load({ep:'novel/q',novel_id:el.getAttribute('data-novel'),limit:N,page:1});return}
+  if((el=t.closest('.opt[data-k]'))){A[I]=el.getAttribute('data-k');show();return}
+  if((el=t.closest('[data-nav]'))){I=Math.max(0,Math.min(Q.length-1,I+Number(el.getAttribute('data-nav'))));show();return}
+  if((el=t.closest('.dot'))){I=Number(el.getAttribute('data-i'));show();return}
+  if((el=t.closest('[data-act]'))){
+    var a=el.getAttribute('data-act');
+    if(a==='go')begin();
+    else if(a==='submit')finish();
+    else if(a==='menu')menu();
+    else if(a==='retry')refresh();
+    else if(a==='pay')pay();
+    else if(a==='copy'){
+      try{navigator.clipboard.writeText(ST.bank||'');el.textContent='Copied'}catch(x){}
+    }
+  }
+});
 boot();
 </script></body></html>
