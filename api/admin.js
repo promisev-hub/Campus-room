@@ -7,11 +7,15 @@ module.exports = async (req, res) => {
   if (!J.isAdmin(user.uid)) return res.status(403).json({ error: 'Admin only' });
   const b = J.parse(req);
   const modErrs = [];
-  for (const m of ['./_adminbiz', './_adminads', './_adminrep']) {
+  const mods = [];
+  try { mods.push(['adminbiz', require('./_adminbiz')]); } catch (e) { modErrs.push('adminbiz load: ' + ((e && (e.code || e.message)) || e)); }
+  try { mods.push(['adminads', require('./_adminads')]); } catch (e) { modErrs.push('adminads load: ' + ((e && (e.code || e.message)) || e)); }
+  try { mods.push(['adminrep', require('./_adminrep')]); } catch (e) { modErrs.push('adminrep load: ' + ((e && (e.code || e.message)) || e)); }
+  for (const pair of mods) {
     try {
-      const o = await require(m)(J, b);
+      const o = await pair[1](J, b);
       if (o) return res.status(o._s || 200).json(o);
-    } catch (e) { modErrs.push(m.slice(2) + ': ' + ((e && (e.code || e.message)) || e)); }
+    } catch (e) { modErrs.push(pair[0] + ': ' + ((e && (e.code || e.message)) || e)); }
   }
   try {
     if (b.action === 'users') {
