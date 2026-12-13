@@ -51,19 +51,6 @@ html.emb .top{display:none}
     root.style.setProperty("--appfont",pw.getComputedStyle(pd.body).fontFamily);
   }catch(e){}
 })();
-</script><script>
-/* cr-swipe: inside the app, a right swipe goes back */
-(function(){
-  if(location.search.indexOf("embed=1")<0||window.parent===window)return;
-  var x0=0,y0=0,ok=false;
-  function blocked(n){for(;n&&n!==document.body;n=n.parentElement){if(/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName)||n.isContentEditable)return true;if(n.classList&&n.classList.contains("tabs"))return true}return false}
-  document.addEventListener("touchstart",function(e){ok=e.touches.length===1&&!blocked(e.target);if(ok){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
-  document.addEventListener("touchend",function(e){
-    if(!ok)return;ok=false;
-    var t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
-    if(dx>110&&dy<50&&dx>dy*2.5){try{window.parent.crBack&&window.parent.crBack()}catch(err){}}
-  },{passive:true});
-})();
 </script></head><body>
 <div id="app"><h2>Loading...</h2></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>

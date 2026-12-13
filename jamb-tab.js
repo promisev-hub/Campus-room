@@ -9,13 +9,13 @@ function css(){
   s.id="cr-jt-css3";
   s.textContent=`
 #jamb-overlay,#jamb-sec{--j-bg:var(--bg,#070b16);--j-card:var(--card,#0d1426);--j-bd:var(--border,#1f2a47);--j-mut:var(--muted,#9fb0d6);--j-off:var(--off,#e8ecf5);--j-pl:var(--plight,#6ea8ff);--j-g:linear-gradient(135deg,var(--purple,#6d5dfc),var(--p2,#3b82f6));--j-tint:rgba(var(--pr,59,130,246),.16)}
-#jamb-overlay{background:var(--j-bg);padding-top:env(safe-area-inset-top)}
-.cr-jo-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--j-bd);color:var(--j-off)}
+#jamb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:var(--j-bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.cr-jo-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--j-bd);color:var(--j-off)}
 .cr-jo-top img{width:28px;height:28px;border-radius:8px}
 .cr-jo-top b{font-family:var(--fd,inherit)}
 .cr-jo-top span{color:var(--j-mut)}
 #jamb-close{background:none;border:0;color:var(--j-pl);font-size:22px;padding:4px 6px}
-#jamb-frame{flex:1;min-height:0;width:100%;border:0;background:var(--j-bg)}
+#jamb-frame{flex:1;width:100%;border:0;background:var(--j-bg)}
 #jamb-sec{margin:4px 0 18px;color:var(--j-off)}
 .cr-jt-hero{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;color:#fff;background:var(--j-g);box-shadow:0 10px 28px rgba(0,0,0,.25)}
 .cr-jt-hero .tx{flex:1;min-width:0}
@@ -36,21 +36,26 @@ function openJamb(subject){
   var o=document.getElementById("jamb-overlay");
   if(!o){
     o=document.createElement("div");
-    o.id="jamb-overlay";o.className="cr-ov";
-    o.innerHTML='<div class="cr-jo-top"><button type="button" id="jamb-close" class="cr-ov-back">&larr;</button><img src="/icon-192.png" alt=""><b>CampusRoom</b><span>JAMB Practice</span></div><iframe id="jamb-frame"></iframe>';
+    o.id="jamb-overlay";
+    o.innerHTML='<div class="cr-jo-top"><button type="button" id="jamb-close">&larr;</button><img src="/icon-192.png" alt=""><b>CampusRoom</b><span>JAMB Practice</span></div><iframe id="jamb-frame"></iframe>';
     document.body.appendChild(o);
     document.getElementById("jamb-close").onclick=closeJamb;
   }
   var q="/jamb-practice.html?embed=1&t="+Date.now();
   if(subject)q+="&subject="+encodeURIComponent(subject);
   document.getElementById("jamb-frame").src=q;
-  o.style.zIndex=(window.crZ=(window.crZ||650)+1);o.classList.add("open");
+  o.style.display="flex";
 }
 function closeJamb(){
   var o=document.getElementById("jamb-overlay");
-  if(o){o.classList.remove("open");document.getElementById("jamb-frame").src="about:blank"}
+  if(o){o.style.display="none";document.getElementById("jamb-frame").src="about:blank"}
 }
 window.crOpenJamb=openJamb;
+(window.crBackHandlers=window.crBackHandlers||[]).push(function(){
+  var o=document.getElementById("jamb-overlay");
+  if(o&&o.style.display==="flex"){closeJamb();return true}
+  return false;
+});
 document.addEventListener("click",function(e){
   var t=e.target&&e.target.closest?e.target.closest("[data-jamb-open]"):null;
   if(t){e.preventDefault();openJamb(t.getAttribute("data-subject")||"")}
