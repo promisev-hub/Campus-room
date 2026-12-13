@@ -10,13 +10,11 @@ async function access(u) {
   const s = await fdb.doc('jambAccess/' + u).get();
   const paid = s.exists ? (s.data().expiresAt || 0) : 0;
   if (paid > Date.now()) return { active: true, mode: 'paid', expiresAt: paid };
-  const TRIAL_DAYS = parseInt(process.env.JAMB_TRIAL_DAYS || '14', 10);
-  const tref = fdb.doc('jambTrial/' + u);
-  const ts = await tref.get();
-  let start = ts.exists ? (ts.data().start || 0) : 0;
-  if (!start) { start = Date.now(); await tref.set({ uid: u, start: start }); }
-  const trialEnds = start + TRIAL_DAYS * DAY;
-  if (trialEnds > Date.now()) return { active: true, mode: 'trial', expiresAt: trialEnds };
+  let created = 0;
+  try { created = Date.parse((await S.admin.auth().getUser(u)).metadata.creationTime) || 0; } catch (e) {}
+  if (created && created < START) return { active: true, mode: 'existing', expiresAt: null };
+  const trialEnds = created + 90 * DAY;
+  if (created && trialEnds > Date.now()) return { active: true, mode: 'trial', expiresAt: trialEnds };
   return { active: false, mode: 'none', expiresAt: paid || null };
 }
 async function useQuestions(u, n) {
