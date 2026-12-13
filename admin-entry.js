@@ -41,13 +41,14 @@ window.crOpenAdmin=openAdmin;
 });
 function addRow(){
   if(!isAdm)return;
-  var m=document.querySelector('.cs-row[data-a="market"]');
+  var m=document.querySelector('.cs-tile[data-a="market"]')||document.querySelector('.cs-row[data-a="market"]');
   if(!m||!m.parentNode)return;
   if(m.parentNode.querySelector("[data-cr-admin]"))return;
   var r=m.cloneNode(true);
+  r.removeAttribute("id");
   r.setAttribute("data-a","cradmin");
   r.setAttribute("data-cr-admin","1");
-  var ic=r.querySelector(".r-ic"),lb=r.querySelector(".r-lb"),sb=r.querySelector(".r-sub");
+  var ic=r.querySelector(".t-ic")||r.querySelector(".r-ic"),lb=r.querySelector(".t-lb")||r.querySelector(".r-lb"),sb=r.querySelector(".r-sub");
   if(ic)ic.textContent="🛡️";
   if(lb)lb.textContent="Admin";
   if(sb)sb.textContent="Payments, ads, reports, users";
