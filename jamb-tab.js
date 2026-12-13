@@ -1,24 +1,32 @@
 (function(){
 var SUBJ=[["english","English","📖"],["mathematics","Mathematics","➗"],["physics","Physics","⚛️"],["chemistry","Chemistry","🧪"],["biology","Biology","🧬"],["government","Government","🏛️"],["economics","Economics","📈"],["novels","Literature novels","📚"],["crk","CRK","✝️"],["irk","IRK","☪️"],["geography","Geography","🌍"],["commerce","Commerce","🛒"],["accounting","Accounting","🧾"],["agriculture","Agriculture","🌾"],["civiledu","Civic Education","🤝"],["history","History","📜"]];
+var SHOW=8;
 function css(){
-  if(document.getElementById("cr-jt-css"))return;
+  if(document.getElementById("cr-jt-css3"))return;
+  var old=document.getElementById("cr-jt-css");
+  if(old)old.remove();
   var s=document.createElement("style");
-  s.id="cr-jt-css";
+  s.id="cr-jt-css3";
   s.textContent=`
-#jamb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:var(--bg,#070b16);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
-.cr-jo-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border,#1f2a47);color:var(--off,#e8ecf5)}
+#jamb-overlay,#jamb-sec{--j-bg:var(--bg,#070b16);--j-card:var(--card,#0d1426);--j-bd:var(--border,#1f2a47);--j-mut:var(--muted,#9fb0d6);--j-off:var(--off,#e8ecf5);--j-pl:var(--plight,#6ea8ff);--j-g:linear-gradient(135deg,var(--purple,#6d5dfc),var(--p2,#3b82f6));--j-tint:rgba(var(--pr,59,130,246),.16)}
+#jamb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:var(--j-bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.cr-jo-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--j-bd);color:var(--j-off)}
 .cr-jo-top img{width:28px;height:28px;border-radius:8px}
 .cr-jo-top b{font-family:var(--fd,inherit)}
-.cr-jo-top span{color:var(--muted,#9fb0d6)}
-#jamb-close{background:none;border:0;color:var(--plight,#6ea8ff);font-size:22px;padding:4px 6px}
-#jamb-frame{flex:1;width:100%;border:0;background:var(--bg,#070b16)}
-.cr-jh{margin:6px 0 4px}
-.cr-jh .t{font-family:var(--fd,inherit);font-weight:700;font-size:calc(18px * var(--fs,1))}
-.cr-jh .s{font-size:calc(12.5px * var(--fs,1));color:var(--muted);margin-top:2px}
-.cr-jrow{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);cursor:pointer}
-.cr-jrow .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--glass);background:rgba(var(--pr),.16)}
-.cr-jrow .nm{flex:1;font-size:calc(15px * var(--fs,1))}
-.cr-jrow .ar{color:var(--muted);font-size:20px}
+.cr-jo-top span{color:var(--j-mut)}
+#jamb-close{background:none;border:0;color:var(--j-pl);font-size:22px;padding:4px 6px}
+#jamb-frame{flex:1;width:100%;border:0;background:var(--j-bg)}
+#jamb-sec{margin:4px 0 18px;color:var(--j-off)}
+.cr-jt-hero{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;color:#fff;background:var(--j-g);box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.cr-jt-hero .tx{flex:1;min-width:0}
+.cr-jt-hero b{display:block;font-family:var(--fd,inherit);font-size:calc(19px * var(--fs,1));line-height:1.2}
+.cr-jt-hero small{display:block;margin-top:3px;opacity:.92;font-size:calc(12.5px * var(--fs,1));line-height:1.4}
+.cr-jt-hero button{flex:0 0 auto;border:0;border-radius:12px;padding:11px 16px;background:#fff;color:#111;font-weight:700;font-family:inherit;font-size:calc(14px * var(--fs,1));cursor:pointer}
+.cr-jt-lbl{margin:16px 2px 8px;font-size:calc(11.5px * var(--fs,1));font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--j-mut)}
+.cr-jt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cr-jt-tile{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--j-bd);background:var(--j-card);color:var(--j-off);cursor:pointer;font-size:calc(14px * var(--fs,1));min-width:0}
+.cr-jt-tile .ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--j-tint)}
+.cr-jt-tile .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
   document.head.appendChild(s);
 }
@@ -57,17 +65,16 @@ function aspSection(){
   var tp=document.getElementById("tp-ter"),has=document.getElementById("jamb-sec");
   if(!tp)return;
   if(!isAsp()){if(has)has.remove();return}
-  if(has){if(tp.lastElementChild!==has)tp.appendChild(has);return}
+  if(has){if(tp.firstElementChild!==has)tp.insertBefore(has,tp.firstChild);return}
   css();
-  var rows=SUBJ.map(function(s){
-    return '<div class="cr-jrow" data-jamb-open="1" data-subject="'+s[0]+'"><span class="ic">'+s[2]+'</span><span class="nm">'+s[1]+'</span><span class="ar">&rsaquo;</span></div>';
+  var tiles=SUBJ.slice(0,SHOW).map(function(s){
+    return '<div class="cr-jt-tile" data-jamb-open="1" data-subject="'+s[0]+'"><span class="ic">'+s[2]+'</span><span class="nm">'+s[1]+'</span></div>';
   }).join("");
-  rows+='<div class="cr-jrow" data-jamb-open="1" data-subject=""><span class="ic">➕</span><span class="nm">More subjects</span><span class="ar">&rsaquo;</span></div>';
+  tiles+='<div class="cr-jt-tile" data-jamb-open="1" data-subject=""><span class="ic">➕</span><span class="nm">All subjects</span></div>';
   var el=document.createElement("div");
   el.id="jamb-sec";
-  el.style.cssText="margin:22px 0 90px";
-  el.innerHTML='<div class="cr-jh"><div class="t">🎓 JAMB Practice</div><div class="s">Pick a subject for a timed test of past questions.</div></div>'+rows;
-  tp.appendChild(el);
+  el.innerHTML='<div class="cr-jt-hero"><div class="tx"><b>🎓 JAMB Practice</b><small>Timed tests from real past questions. Pick a subject and go.</small></div><button type="button" data-jamb-open="1" data-subject="">Start</button></div><div class="cr-jt-lbl">Quick start</div><div class="cr-jt-grid">'+tiles+'</div>';
+  tp.insertBefore(el,tp.firstChild);
 }
 setInterval(aspSection,1000);
 })();

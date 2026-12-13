@@ -1,7 +1,7 @@
 (function(){
 var EVERY=5,MAXADS=4,SEL=".lbtn,.fp-acts,.hv-b,.cr-share";
 var scroll=null,mo=null,pending=false,rows=null,offset=Math.floor(Math.random()*50);
-function cards(s){
+function posts(s){
   return Array.prototype.filter.call(s.children,function(c){
     return c.nodeType===1&&!c.classList.contains("cr-ad-slot")&&c.querySelector(SEL);
   });
@@ -10,17 +10,17 @@ function place(){
   if(!scroll||!rows||!rows.length||typeof window.crAdCard!=="function")return;
   var old=scroll.querySelectorAll(":scope > .cr-ad-slot");
   for(var i=0;i<old.length;i++)old[i].remove();
-  var cs=cards(scroll);
-  if(!cs.length)return;
+  var ps=posts(scroll);
+  if(!ps.length)return;
   var pos=[];
-  for(var p=EVERY-1;p<cs.length&&pos.length<MAXADS;p+=EVERY)pos.push(p);
-  if(!pos.length)pos.push(cs.length-1);
+  for(var p=EVERY-1;p<ps.length&&pos.length<MAXADS;p+=EVERY)pos.push(p);
+  if(!pos.length)pos.push(ps.length-1);
   pos.forEach(function(p,k){
     var a=rows[(offset+k)%rows.length];
     var w=document.createElement("div");
     w.className="cr-ad-slot";
-    w.innerHTML=window.crAdCard(a);
-    cs[p].insertAdjacentElement("afterend",w);
+    w.innerHTML=window.crAdCard(a,false,"feed");
+    ps[p].insertAdjacentElement("afterend",w);
   });
 }
 function run(){
