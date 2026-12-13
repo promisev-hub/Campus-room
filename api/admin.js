@@ -6,13 +6,12 @@ module.exports = async (req, res) => {
   catch (e) { return res.status(401).json({ error: 'Please sign in' }); }
   if (!J.isAdmin(user.uid)) return res.status(403).json({ error: 'Admin only' });
   const b = J.parse(req);
-  try {
-    for (const m of ['./_adminbiz', './_adminads', './_adminrep']) {
+  const modErrs = [];
+  for (const m of ['./_adminbiz', './_adminads', './_adminrep']) {
+    try {
       const o = await require(m)(J, b);
       if (o) return res.status(o._s || 200).json(o);
-    }
-  } catch (e) {
-    return res.status(500).json({ error: 'Server error' });
+    } catch (e) { modErrs.push(m.slice(2) + ': ' + ((e && (e.code || e.message)) || e)); }
   }
   try {
     if (b.action === 'users') {
@@ -66,8 +65,8 @@ module.exports = async (req, res) => {
       await J.fdb.collection('announcements').add({ title: title, body: body, audience: aud, sent: sent, createdAt: Date.now() });
       return res.json({ ok: true, sent: sent, phones: list.length });
     }
-    return res.status(400).json({ error: 'Unknown action' });
+    return res.status(modErrs.length ? 500 : 400).json({ error: modErrs.length ? 'Server error (' + modErrs.join('; ') + ')' : 'Unknown action' });
   } catch (e) {
-    return res.status(500).json({ error: 'Server error' });
+    return res.status(500).json({ error: 'Server error: ' + ((e && (e.code || e.message)) || e) });
   }
 };
