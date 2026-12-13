@@ -64,13 +64,13 @@ function css(){
 .cr-mk-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
 .cr-mk-row .cr-ad{flex:0 0 78%;min-width:240px;max-width:300px;scroll-snap-align:start}
 .cr-mk-empty{color:var(--a-mut);font-size:calc(13px * var(--fs,1));padding:2px 2px 6px}
-#cr-adform{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:var(--a-bg);color:var(--a-off);overflow:auto;padding-top:env(safe-area-inset-top)}
-.cr-af-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--a-bg);border-bottom:1px solid var(--a-bd)}
+#cr-adform{color:var(--a-off);padding-top:env(safe-area-inset-top)}
+.cr-af-top{position:sticky;top:0;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--a-bg);border-bottom:1px solid var(--a-bd)}
 .cr-af-top .lg{width:30px;height:30px;border-radius:8px}
 .cr-af-top b{font-family:var(--fd,inherit)}
 .cr-af-sub{color:var(--a-mut)}
 .cr-af-back{background:none;border:0;color:var(--a-pl);font-size:22px;padding:4px 6px}
-.cr-af-wrap{max-width:560px;margin:auto;padding:16px 16px 130px}
+.cr-af-wrap{flex:0 0 auto;width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:16px 16px 130px}
 .cr-af-hero{border-radius:20px;padding:18px;background:var(--a-g);color:#fff;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .cr-af-hero h2{margin:0 0 4px;font-family:var(--fd,inherit);font-size:calc(22px * var(--fs,1))}
 .cr-af-hero p{margin:0;opacity:.92;font-size:calc(13px * var(--fs,1));line-height:1.45}
@@ -156,10 +156,6 @@ new MutationObserver(function(){
   requestAnimationFrame(function(){flag=false;mountMarket()});
 }).observe(document.body,{childList:true,subtree:true});
 function closeForm(){var o=document.getElementById("cr-adform");if(o)o.remove()}
-(window.crBackHandlers=window.crBackHandlers||[]).push(function(){
-  if(document.getElementById("cr-adform")){closeForm();return true}
-  return false;
-});
 function priceStr(v){v=String(v||"").trim();if(!v)return "";return /^[0-9]/.test(v)?"₦"+v:v}
 function shrink(file){
   return new Promise(function(res){
@@ -192,9 +188,9 @@ function openForm(){
   closeForm();
   var selCat="Food",file=null,imgUrl="";
   var o=document.createElement("div");
-  o.id="cr-adform";
+  o.id="cr-adform";o.className="cr-ov open";o.style.zIndex=(window.crZ=(window.crZ||650)+1);
   var chips=CATS.map(function(c,i){return '<button type="button" class="cr-af-chip'+(i===0?' on':'')+'" data-cat="'+c[0]+'">'+c[1]+' '+c[0]+'</button>'}).join("");
-  o.innerHTML='<div class="cr-af-top"><button type="button" id="cr-adx" class="cr-af-back">&larr;</button><img class="lg" src="/icon-192.png" alt=""><b>CampusRoom</b><span class="cr-af-sub">Post an ad</span></div>'+
+  o.innerHTML='<div class="cr-af-top"><button type="button" id="cr-adx" class="cr-af-back cr-ov-back">&larr;</button><img class="lg" src="/icon-192.png" alt=""><b>CampusRoom</b><span class="cr-af-sub">Post an ad</span></div>'+
   '<div class="cr-af-wrap">'+
   '<div class="cr-af-hero"><h2>Advertise to everyone</h2><p>Your ad shows in Market Square and in everyone\'s Home feed.</p><div class="cr-af-pills"><span>Free for now</span><span>Runs 7 days</span><span>Seen by all students</span></div></div>'+
   '<input id="cr-ad-photo" type="file" accept="image/*" hidden>'+
