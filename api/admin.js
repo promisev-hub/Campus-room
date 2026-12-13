@@ -6,7 +6,14 @@ module.exports = async (req, res) => {
   catch (e) { return res.status(401).json({ error: 'Please sign in' }); }
   if (!J.isAdmin(user.uid)) return res.status(403).json({ error: 'Admin only' });
   const b = J.parse(req);
-  & { const o3 = await require('./_adminads')(J, b); if (o3) return res.status(o3._s || 200).json(o3); } { const o2 = await require('./_adminrep')(J, b); if (o2) return res.status(o2._s || 200).json(o2); } { const o = await require('./_adminbiz')(J, b); if (o) return res.status(o._s || 200).json(o); }
+  try {
+    for (const m of ['./_adminbiz', './_adminads', './_adminrep']) {
+      const o = await require(m)(J, b);
+      if (o) return res.status(o._s || 200).json(o);
+    }
+  } catch (e) {
+    return res.status(500).json({ error: 'Server error' });
+  }
   try {
     if (b.action === 'users') {
       const r = await Promise.all([J.S.admin.auth().listUsers(1000), J.fdb.collection('users').limit(1000).get()]);
