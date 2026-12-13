@@ -7167,7 +7167,7 @@ goTab = function(t){
     const id = extra.id; delete extra.id;
     const data = Object.assign({ toUid, fromUid: CU.uid, fromName: CU.name || "User", fromPhoto: CU.photoURL || "", fromUsername: CU.username || "", type, read: false, createdAt: FV().serverTimestamp() }, extra);
     try{ const c = db.collection("notifications"); if(id) await c.doc(id).set(data); else await c.add(data); }
-    catch(e){ console.log("notify skipped", e && e.message); }
+    catch(e){ console.log("notify skipped", e && e.message); if(!window.__crNtWarned){ window.__crNtWarned = 1; try{ toast("🔔 Couldn't send a notification: " + ((e && (e.code || e.message)) || "unknown")); }catch(_){} } }
   }
   window.crNotify = notify;
 
@@ -7357,7 +7357,7 @@ goTab = function(t){
       const next = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 9e12) - ((a.createdAt && a.createdAt.seconds) || 9e12));
       if(!firstLoad && snap.docChanges){ snap.docChanges().forEach(ch => { if(ch.type === "added" && !(ch.doc.metadata && ch.doc.metadata.hasPendingWrites)) announce(ch.doc.data()); }); }
       notifs = next; firstLoad = false; paintBadge(); if(pageEl && pageEl.classList.contains("open")) drawPage();
-    }, e => console.log("notifications listener error", e && e.message));
+    }, e => { console.log("notifications listener error", e && e.message); try{ toast("🔔 Notifications error: " + ((e && (e.code || e.message)) || "unknown")); }catch(_){} });
   }
   let tries = 0; const poll = setInterval(() => { if(ready()){ startNotifs(); clearInterval(poll); } else if(++tries > 90) clearInterval(poll); }, 1000);
   setInterval(paintBadge, 1500);
