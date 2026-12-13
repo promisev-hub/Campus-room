@@ -3,26 +3,55 @@
 <meta name="robots" content="noindex,nofollow">
 <title>CampusRoom Admin</title>
 <style>
+:root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#070b16;color:#e8ecf5;font-family:system-ui,sans-serif;padding:0 14px 40px;max-width:640px;margin:auto}
-h2{margin:6px 0}
-input,select,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #26314d;background:#101830;color:#e8ecf5;font-size:16px;font-family:inherit}
+body{margin:0 auto;background:var(--bg,#070b16);color:var(--off,#e8ecf5);font-family:var(--appfont,system-ui,sans-serif);padding:0 14px 40px;max-width:640px}
+h2{margin:6px 0;font-family:var(--fd,inherit)}
+input,select,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid var(--border,#26314d);background:var(--card,#101830);color:var(--off,#e8ecf5);font-size:16px;font-family:inherit}
 textarea{min-height:90px}
-button.p{background:#3b82f6;border:0;font-weight:600}
-button.g{background:#101830}
-.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #1f2a47;margin-bottom:10px}
-.top small{color:#9fb0d6}
+button{cursor:pointer}
+button.p{background:var(--btn-bg,var(--p2,#3b82f6));color:var(--btn-fg,#fff);border:0;font-weight:600}
+button.g{background:var(--card,#101830)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border,#1f2a47);margin-bottom:10px}
+.top small{color:var(--muted,#9fb0d6)}
 .tabs{display:flex;gap:6px;margin:6px 0 10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tabs button{margin:0;padding:10px 14px;font-size:14px;width:auto;flex:0 0 auto;white-space:nowrap}
-.tabs button.on{background:#1a2a55;border-color:#3b82f6}
-.card{background:#0d1426;border:1px solid #1f2a47;border-radius:12px;padding:12px;margin:10px 0}
-.sm{color:#9fb0d6;font-size:13px}
+.tabs button{margin:0;padding:10px 14px;font-size:14px;width:auto;flex:0 0 auto;white-space:nowrap;border-radius:999px}
+.tabs button.on{background:rgba(var(--pr,59,130,246),.22);border-color:var(--p2,#3b82f6)}
+.card{background:var(--card,#0d1426);border:1px solid var(--border,#1f2a47);border-radius:16px;padding:12px;margin:10px 0}
+.sm{color:var(--muted,#9fb0d6);font-size:13px}
 .row{display:flex;gap:8px}
 .row button{margin:0}
 .ok{color:#22c55e}.no{color:#ef4444}
-.chip{display:inline-block;padding:3px 10px;border-radius:12px;background:#1a2a55;font-size:12px;margin-left:6px}
-a{color:#6ea8ff;text-decoration:none}
-</style></head><body>
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;background:rgba(var(--pr,59,130,246),.2);font-size:12px;margin-left:6px}
+a{color:var(--plight,#6ea8ff);text-decoration:none}
+html.emb .top{display:none}
+</style><script>
+/* cr-embed: when opened inside the app, copy its colours, fonts and button style */
+(function(){
+  if(location.search.indexOf("embed=1")>-1)document.documentElement.className="emb";
+  try{
+    if(window.parent===window)return;
+    var pw=window.parent,pd=pw.document,names={},root=document.documentElement;
+    function addFont(h){if(/fonts\.googleapis/.test(h)){var c=document.createElement("link");c.rel="stylesheet";c.href=h;document.head.appendChild(c)}}
+    for(var i=0;i<pd.styleSheets.length;i++){
+      var rules;try{rules=pd.styleSheets[i].cssRules}catch(e){continue}
+      for(var j=0;j<rules.length;j++){
+        var r=rules[j];
+        if(r.type===3&&r.href)addFont(r.href);
+        if(r.selectorText&&/(^|,)\s*:root\s*(,|$)/.test(r.selectorText)){
+          for(var k=0;k<r.style.length;k++){var n=r.style[k];if(n.indexOf("--")===0)names[n]=1}
+        }
+      }
+    }
+    ["--btn-bg","--btn-fg","--btn-sh","--btn-rad"].forEach(function(n){names[n]=1});
+    var cs=pw.getComputedStyle(pd.documentElement);
+    Object.keys(names).forEach(function(n){var v=cs.getPropertyValue(n);if(v&&v.trim())root.style.setProperty(n,v.trim())});
+    var ls=pd.querySelectorAll('link[rel="stylesheet"]');
+    for(var m=0;m<ls.length;m++)addFont(ls[m].href);
+    root.style.setProperty("--appfont",pw.getComputedStyle(pd.body).fontFamily);
+  }catch(e){}
+})();
+</script></head><body>
 <div id="app"><h2>Loading...</h2></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

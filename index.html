@@ -2664,6 +2664,7 @@ setInterval(paintOwn, 4000);                         // keeps the profile tab in
 <script src="report.js"></script>
 <script src="ads.js"></script>
 <script src="feed-ads.js"></script>
+<script src="admin-entry.js"></script>
 </body>
 </html>
 
@@ -6862,7 +6863,7 @@ goTab = function(t){
       return;
     }
     const st = { scope: CU.inst ? "uni" : "all", by: "cat", cat: "all", q: "" };
-    body.innerHTML = '<input class="cs-search" placeholder="🔍 Search businesses…" autocomplete="off"><div id="mk-ctl"></div><div id="mk-list"></div>';
+    body.innerHTML = '<div id="cr-ads-mount"></div><input class="cs-search" placeholder="🔍 Search businesses…" autocomplete="off"><div id="mk-ctl"></div><div id="mk-list"></div>';
     const ctl = body.querySelector("#mk-ctl"), box = body.querySelector("#mk-list");
     const card = u => {
       const mine = u.uid === CU.uid, c = document.createElement("div"); c.className = "card cs-biz";
