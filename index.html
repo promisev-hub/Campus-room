@@ -72,7 +72,7 @@
 })();
 </script>
 
-<script>/* CampusRoom AI: paste your deployed ai-proxy address between the quotes (see ai-proxy/README.md) */
+<script>/* AFRIK: paste your deployed ai-proxy address between the quotes (see ai-proxy/README.md) */
 window.CR_AI_ENDPOINT = "https://campusroom-delta.vercel.app/api/ai";
 /* Email-code verification: the folder that holds send-code / verify-code (see verify-api/README.md) */
 window.CR_VERIFY_ENDPOINT = "https://campusroom-delta.vercel.app/api";</script>
@@ -2665,6 +2665,7 @@ setInterval(paintOwn, 4000);                         // keeps the profile tab in
 <script src="ads.js"></script>
 <script src="feed-ads.js"></script>
 <script src="admin-entry.js"></script>
+<script src="brand.js"></script>
 </body>
 </html>
 
@@ -8223,10 +8224,10 @@ goTab = function(t){
   `;
   document.head.appendChild(st);
 
-  const fab = document.createElement("button"); fab.id = "cr-ai-fab"; fab.setAttribute("aria-label", "Ask CampusRoom AI"); fab.textContent = "✨";
+  const fab = document.createElement("button"); fab.id = "cr-ai-fab"; fab.setAttribute("aria-label", "Ask AFRIK"); fab.textContent = "✨";
   const bd = document.createElement("div"); bd.id = "cr-ai-bd";
   const panel = document.createElement("div"); panel.id = "cr-ai-panel";
-  panel.innerHTML = `<div class="ai-hd"><span id="ai-title">✨ CampusRoom AI</span><button id="ai-set" title="Customise" aria-label="Customise AI">⚙️</button><button id="ai-new" title="New chat" aria-label="New chat">🗑</button><button id="ai-x" aria-label="Close">✕</button></div>
+  panel.innerHTML = `<div class="ai-hd"><span id="ai-title">✨ AFRIK</span><button id="ai-set" title="Customise" aria-label="Customise AI">⚙️</button><button id="ai-new" title="New chat" aria-label="New chat">🗑</button><button id="ai-x" aria-label="Close">✕</button></div>
     <div id="ai-msgs"></div><div id="ai-chips"></div>
     <div class="ai-in"><textarea id="ai-t" rows="1" maxlength="800" placeholder="Ask me anything…"></textarea><button id="ai-send" aria-label="Send">➤</button></div>
     <div class="ai-note">AI can make mistakes. Never share your password.</div>`;
@@ -8254,7 +8255,7 @@ goTab = function(t){
   }
   function draw(){
     const box = $("ai-msgs"); const ep = window.CR_AI_ENDPOINT;
-    if(!ep){ box.innerHTML = '<div class="ai-setup">✨ <b>CampusRoom AI isn\'t connected yet.</b><br>Deploy the <code>ai-proxy</code> folder, then paste its web address into <code>window.CR_AI_ENDPOINT</code> near the top of <code>index.html</code>. Steps are in <code>ai-proxy/README.md</code>.</div>'; $("ai-chips").innerHTML = ""; $("ai-t").disabled = true; $("ai-send").disabled = true; return; }
+    if(!ep){ box.innerHTML = '<div class="ai-setup">✨ <b>AFRIK isn\'t connected yet.</b><br>Deploy the <code>ai-proxy</code> folder, then paste its web address into <code>window.CR_AI_ENDPOINT</code> near the top of <code>index.html</code>. Steps are in <code>ai-proxy/README.md</code>.</div>'; $("ai-chips").innerHTML = ""; $("ai-t").disabled = true; $("ai-send").disabled = true; return; }
     $("ai-t").disabled = false; $("ai-send").disabled = busy;
     box.innerHTML = (msgs.length ? "" : `<div class="ai-m a">Hi${window.CU && CU.name ? " " + S(String(CU.name).split(" ")[0]) : ""} 👋 I'm ${S(P().name)}. I can explain topics, quiz you, plan your study time, help with posts and messages, and show you around the app. What do you need?</div>`)
       + msgs.map((m, i) => m.role === "user" ? `<div class="ai-m u">${S(m.content)}</div>` : `<div class="ai-m ${m.err ? "e" : "a"}">${fmt(m.content)}${m.err ? "" : `<a class="ai-cp" data-cp="${i}">📋 Copy</a>`}</div>`).join("")
@@ -8319,7 +8320,7 @@ goTab = function(t){
   setInterval(tickFab, 700);
   document.addEventListener("click", () => setTimeout(tickFab, 120), true);   // hide at once when a pop-up opens
   /* ───── customise: name, icon, button size, show/hide, reply style ───── */
-  const DEF = { name: "CampusRoom AI", icon: "✨", size: "s", show: true, style: "default" };
+  const DEF = { name: "AFRIK", icon: "✨", size: "s", show: true, style: "default" };
   const SIZES = { s: 32, m: 42, l: 52 };
   const ICONS = ["✨","🤖","🧠","📚","🦉","🎓","💡","🌟","🦊","🐼","🔮","⚡"];
   const STYLES = [["default","Normal"],["short","Short & simple"],["detailed","Detailed"],["friendly","Friendly"],["coach","Study coach"]];
@@ -8390,7 +8391,7 @@ goTab = function(t){
       bd.innerHTML = `<div class="aiset" role="dialog" aria-label="Customise AI">
         <div class="aiset-h"><span>Customise your AI</span><button type="button" data-x aria-label="Close">✕</button></div>
         <div class="aiset-lb">Name</div>
-        <input type="text" id="aiset-name" maxlength="24" value="${S(d.name)}" placeholder="CampusRoom AI">
+        <input type="text" id="aiset-name" maxlength="24" value="${S(d.name)}" placeholder="AFRIK">
         <div class="aiset-lb">Icon</div>
         <div class="aiset-ic">${ICONS.map(i => `<button type="button" data-icon="${i}" class="${d.icon === i ? "on" : ""}">${i}</button>`).join("")}</div>
         <input type="text" id="aiset-icon" maxlength="8" style="margin-top:8px" value="${ICONS.includes(d.icon) ? "" : S(d.icon)}" placeholder="…or type any emoji">
@@ -13302,7 +13303,7 @@ window.CRAds = { check, places:PLACES, config:C };
 <script id="cr-support-js">
 /* ═══════════════════════════════════════════════════════════════
    CAMPUSROOM · SUPPORT CHAT IS THE AI
-   "CampusRoom AI" (the pinned chat in Messages) now answers every message with
+   "AFRIK" (the pinned chat in Messages) now answers every message with
    the AI. Its name and icon follow the user's customise settings (⚙️ in the chat).
    Chat history is kept per account on this phone.
 ═══════════════════════════════════════════════════════════════ */
@@ -13313,7 +13314,7 @@ const $ = id => document.getElementById(id);
 const hm = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
 const uidNow = () => (window.CU && CU.uid) || "";
 const K = () => "cr_support_" + uidNow();
-const prefs = () => (window.crAI ? window.crAI.prefs() : { name: "CampusRoom AI", icon: "✨" });
+const prefs = () => (window.crAI ? window.crAI.prefs() : { name: "AFRIK", icon: "✨" });
 const sup = () => { try{ return contacts.find(c => c.id === "support"); }catch(e){ return null; } };
 const firstName = () => String((window.CU && CU.name) || "").split(" ")[0];
 const welcome = () => "👋 Hi" + (firstName() ? " " + firstName() : "") + "! I'm " + prefs().name + ". Ask me anything about CampusRoom, your courses or campus life, and I'll reply right away.";

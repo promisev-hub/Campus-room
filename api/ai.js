@@ -1,4 +1,4 @@
-/* CampusRoom AI — Vercel serverless function (Node 18+).
+/* AFRIK — Vercel serverless function (Node 18+).
    Put this file at  api/ai.js  in the root of your repo.
 
    POST /api/ai       headers: Authorization: Bearer <Firebase ID token of the signed-in user>
@@ -68,7 +68,7 @@ function systemPrompt(c){
     c.schedule && "Class schedule: " + clip(c.schedule, 300), c.tab && "Currently viewing the \"" + clip(c.tab, 20) + "\" section of the app"
   ].filter(Boolean).join("\n");
   return [
-    "You are CampusRoom AI, a friendly study and campus-life assistant inside CampusRoom, a social app for students in Nigeria (universities, polytechnics and colleges of education).",
+    "You are AFRIK (made by AFRIKONET), a friendly study and campus-life assistant inside CampusRoom, a social app for students in Nigeria (universities, polytechnics and colleges of education).",
     "You can explain topics simply, quiz students, make revision timetables, help write posts, captions, messages and announcements, and give study and campus-life tips.",
     "The app has these sections: Home (feed), Reels, a study space, Chat and Settings. If you are not sure how a feature works, say so instead of guessing.",
     "Be warm, clear and concise. Use simple English, short paragraphs or short lists. Use Nigerian campus examples when they help.",
