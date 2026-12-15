@@ -1,0 +1,16 @@
+{
+  "appId": "com.afrikonet.campusroom",
+  "appName": "CampusRoom",
+  "webDir": "www",
+  "server": {
+    "url": "https://campusroom-delta.vercel.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "campusroom-delta.vercel.app",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.gstatic.com",
+      "*.google.com"
+    ]
+  }
+}

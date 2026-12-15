@@ -1,0 +1,71 @@
+name: Build Android app
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'android-*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Android SDK pieces
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" || true
+
+      - name: Install Capacitor
+        working-directory: android-app
+        run: npm install
+
+      - name: Create the Android project
+        working-directory: android-app
+        run: npx cap add android
+
+      - name: Permissions, icon and sync
+        working-directory: android-app
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />|' "$M"
+          grep -c "RECORD_AUDIO" "$M" || echo "WARNING: could not add permissions"
+          R=android/app/src/main/res
+          if [ -f ../icon-192.png ]; then
+            rm -rf "$R"/mipmap-anydpi-v26
+            for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              d="${pair%%:*}"; s="${pair##*:}"
+              convert ../icon-192.png -resize "${s}x${s}" "$R/mipmap-$d/ic_launcher.png"
+              convert ../icon-192.png -resize "${s}x${s}" "$R/mipmap-$d/ic_launcher_round.png"
+            done
+          fi
+          npx cap sync android
+
+      - name: Build the APK
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CampusRoom-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish a download link
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android-app/android/app/build/outputs/apk/debug/app-debug.apk
