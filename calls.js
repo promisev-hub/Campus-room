@@ -64,7 +64,8 @@ function getIce(){
     return fallback;
   }).catch(function(){return fallback});
 }
-function getMedia(video){
+function getMedia(video){return window.crFx?window.crFx.wrap(getMediaRaw(video),video):getMediaRaw(video);}
+function getMediaRaw(video){
   return navigator.mediaDevices.getUserMedia({
     audio:{echoCancellation:true,noiseSuppression:true},
     video:video?{facingMode:"user",width:{ideal:640},height:{ideal:480}}:false
@@ -308,7 +309,7 @@ async function flip(c){
   try{
     c.facing=(c.facing==="environment")?"user":"environment";
     var ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:c.facing}}});
-    var nt=ns.getVideoTracks()[0];
+    var nt=ns.getVideoTracks()[0];if(window.crFx)nt=window.crFx.wrapTrack(nt);
     var snd=c.pc.getSenders().filter(function(s){return s.track&&s.track.kind==="video"})[0];
     if(snd)await snd.replaceTrack(nt);
     c.local.getVideoTracks().forEach(function(t){t.stop();c.local.removeTrack(t)});

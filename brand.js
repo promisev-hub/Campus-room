@@ -22,3 +22,19 @@ function tick(){
 setInterval(tick,500);
 tick();
 })();
+;(function(){
+if(window.__crBrandLoad)return;window.__crBrandLoad=1;
+var st=document.createElement("style");
+st.textContent="#cr-load-brand{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;z-index:5}#cr-load-brand small{display:block;margin-bottom:6px;font:11px/1 sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.7)}#cr-load-brand img{display:block;margin:0 auto;width:90px;height:auto;opacity:.75;filter:invert(1)}#cr-load-brand.lt small{color:rgba(0,0,0,.6)}#cr-load-brand.lt img{filter:none}";
+document.head.appendChild(st);
+function put(){
+var L=document.getElementById("loading");
+if(!L||document.getElementById("cr-load-brand"))return;
+var d=document.createElement("div");d.id="cr-load-brand";
+d.innerHTML='<small>from</small><img src="afrikonet-logo.svg" alt="AFRIKONET">';
+try{var m=getComputedStyle(L).backgroundColor.match(/[\d.]+/g);if(m&&m.length>=3&&(+m[0]*299+ +m[1]*587+ +m[2]*114)/1000>150&&(m[3]===undefined||+m[3]>.5))d.className="lt"}catch(e){}
+L.appendChild(d);
+}
+put();
+if(!document.getElementById("cr-load-brand"))document.addEventListener("DOMContentLoaded",put);
+})();
