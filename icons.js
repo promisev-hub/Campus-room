@@ -13,28 +13,20 @@ var RX=new RegExp('('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/
 var RXT=new RegExp(RX.source,'');
 var NONASCII=/[^\x00-\x7F]/;
 var st=document.createElement('style');
-st.textContent='.pi{display:inline-block;position:relative;width:1.34em;height:1.34em;vertical-align:-.3em;margin:-.1em 0;overflow:hidden;text-indent:-999em;white-space:nowrap;line-height:1;font-style:normal;letter-spacing:0;flex:none}'
+st.textContent='.pi{display:inline-block;position:relative;width:1.18em;height:1.18em;vertical-align:-.2em;overflow:hidden;text-indent:-999em;white-space:nowrap;line-height:1;font-style:normal;letter-spacing:0;flex:none}'
 +'.pi::before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:currentColor;-webkit-mask:var(--pim) center/contain no-repeat;mask:var(--pim) center/contain no-repeat}';
-st.textContent+=':where(button:has(>.pi:only-child)){color:inherit}'
-+'.pi{transition:transform .14s ease}'
-+':is(button,a,[role=button],[onclick],label):active .pi{transform:scale(.8)}'
-+'@media(hover:hover){:is(button,a,[role=button]):hover>.pi{transform:scale(1.1)}}'
-+'@keyframes crpop{0%{transform:scale(.5)}55%{transform:scale(1.4)}100%{transform:scale(1)}}'
-+'.pi.pop{animation:crpop .38s cubic-bezier(.3,1.5,.5,1)}';
-var lastTap=0;['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,function(){lastTap=Date.now()},true)});
 (document.head||document.documentElement).appendChild(st);
 var made={},sheet=document.createElement('style');(document.head||document.documentElement).appendChild(sheet);
 function ensure(id,name,w){
   if(made[id])return;made[id]=1;
   var d=ICONS[name]&&(ICONS[name][w]||ICONS[name].r);if(!d)return;
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="'+d+'"'+(w==='f'&&ICONS[name].f?'':' stroke="#000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"')+'/></svg>';
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="'+d+'"/></svg>';
   sheet.appendChild(document.createTextNode('.pi[data-k="'+id+'"]{--pim:url("data:image/svg+xml,'+encodeURIComponent(svg)+'")}'));
 }
 function make(txt,info){
   var s=document.createElement('span'),id=info.n+'-'+info.w;
   s.className='pi';s.setAttribute('data-k',id);s.setAttribute('role','img');s.setAttribute('aria-hidden','true');
   if(info.c)s.style.color=info.c;
-  if((info.n==='heart'||info.n==='bookmarksimple'||info.n==='star')&&info.w==='f'&&Date.now()-lastTap<900)s.className+=' pop';
   s.textContent=txt;ensure(id,info.n,info.w);return s;
 }
 function skipped(el){return !el||(el.closest&&el.closest(SKIP))||/^(SCRIPT|STYLE|TEXTAREA|INPUT|TITLE|NOSCRIPT|CODE|PRE)$/.test(el.tagName)||(el.namespaceURI&&el.namespaceURI.indexOf('svg')>-1)}
