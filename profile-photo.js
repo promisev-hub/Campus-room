@@ -22,6 +22,15 @@ css.textContent=
 +'#cr-ph-card button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}'
 +'#cr-ph-go{background:linear-gradient(135deg,var(--purple,#7B00FF),var(--p2,#a02cff));color:#fff;margin-bottom:8px}'
 +'#cr-ph-skip{background:transparent;color:inherit;opacity:.65}'
++'#cr-v{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.94);display:flex;flex-direction:column;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
++'#cr-v-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;color:#fff;font-size:15px;font-weight:600}'
++'#cr-v-x{background:rgba(255,255,255,.14);border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}'
++'#cr-v-wrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}'
++'#cr-v-img{max-width:100%;max-height:100%;object-fit:contain;transition:width .2s;cursor:zoom-in;border-radius:6px}'
++'#cr-v-wrap.z{align-items:flex-start;justify-content:flex-start}'
++'#cr-v-wrap.z #cr-v-img{max-width:none;max-height:none;width:230%;cursor:zoom-out}'
++'#cr-v-bar{padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}'
++'#cr-v-bar button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:14px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}'
 +'#cr-ph-card button[disabled]{opacity:.6}';
 document.head.appendChild(css);
 
@@ -75,6 +84,35 @@ document.addEventListener('click',function(e){
   if(!t||t.closest('#cr-ph-ov'))return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   choose(function(f){upload(f)});
+},true);
+
+
+/* ---- tap a profile picture to view it full size ---- */
+var VSEL='#prof-av-img,#settings-pic-img,.cr-up-av img,#cw-av img';
+function closeV(){var v=document.getElementById('cr-v');if(v)v.remove()}
+function openV(src,own){
+  closeV();
+  var v=document.createElement('div');v.id='cr-v';
+  v.innerHTML='<div id="cr-v-top"><span>Profile picture</span><button id="cr-v-x" type="button" aria-label="Close">✕</button></div><div id="cr-v-wrap"><img id="cr-v-img" alt=""></div><div id="cr-v-bar"></div>';
+  v.querySelector('#cr-v-img').src=src;
+  document.body.appendChild(v);
+  var wrap=v.querySelector('#cr-v-wrap');
+  v.querySelector('#cr-v-img').onclick=function(e){e.stopPropagation();wrap.classList.toggle('z')};
+  wrap.onclick=function(e){if(e.target===wrap&&!wrap.classList.contains('z'))closeV()};
+  v.querySelector('#cr-v-x').onclick=closeV;
+  if(own){
+    var b=document.createElement('button');b.type='button';b.textContent='📷 Change photo';
+    b.onclick=function(){choose(function(f){upload(f).then(function(ok){if(ok)closeV()})})};
+    v.querySelector('#cr-v-bar').appendChild(b);
+  }
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV()});
+document.addEventListener('click',function(e){
+  var im=e.target.closest&&e.target.closest(VSEL);
+  if(!im||im.tagName!=='IMG'||!im.src||im.style.display==='none')return;
+  var u=me(),own=!!(u&&u.photoURL&&im.src===u.photoURL)||im.id==='prof-av-img'||im.id==='settings-pic-img';
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  openV(im.currentSrc||im.src,own);
 },true);
 
 /* ---- ask after login ---- */
