@@ -1,3 +1,4 @@
+/* v7-in-appearance */
 /* Campus Room — icons.js
    Swaps UI emoji for real Phosphor icons (https://phosphoricons.com, MIT).
    - Skips user content (chat bubbles, posts, bios, names, reactions, inputs).
@@ -159,7 +160,7 @@ function sample(){var c=document.createElement('canvas');c.width=900;c.height=12
 function buildUI(body){
   if(!body||body.querySelector('#cr-icui'))return;
   var d=document.createElement('div');d.id='cr-icui';
-  d.innerHTML='<div class="cs-sec">ICONS</div><div class="icp" id="cr-icp">🏠 🎬 💬 🔔 ⚙️ 📷 🔖 🔍 ❤️</div>'
+  d.innerHTML='<div class="cs-sec">ICONS &amp; PICTURES</div><div class="icp" id="cr-icp">🏠 🎬 💬 🔔 ⚙️ 📷 🔖 🔍 ❤️</div>'
    +'<div class="cs-sec" style="margin-top:14px">ICON STYLE</div>'+chips('m')
    +'<div class="cs-sec" style="margin-top:14px">ICON LOOK</div>'+chips('l')
    +'<div class="cs-sec" style="margin-top:14px">THICKNESS</div>'+chips('sw')
@@ -174,7 +175,9 @@ function buildUI(body){
    +vchips('p','Space around picture',[['None',0],['Small',12],['Large',28]])
    +'<button class="cs-accbtn" id="cr-vw-prev" type="button" style="width:100%;margin-top:10px;flex-direction:row;justify-content:center"><span>🖼️</span>Preview viewer</button>'
    +'<button class="cs-accbtn" id="cr-vw-reset" type="button" style="width:100%;margin-top:8px;flex-direction:row;justify-content:center"><span>↺</span>Reset picture viewer</button>';
-  body.appendChild(d);walk(d);
+  var anchor=null,secs=body.querySelectorAll('.cs-sec');for(var q=0;q<secs.length;q++){if(secs[q].textContent.trim()==='NAVIGATION'){anchor=secs[q];break}}
+  if(anchor&&anchor.parentNode===body)body.insertBefore(d,anchor);else body.appendChild(d);
+  walk(d);
   function paint(){d.querySelectorAll('.ap-chips').forEach(function(g){var k=g.getAttribute('data-ic'),vk=g.getAttribute('data-vw');g.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',String((k?PREFS:VP)[k||vk])===b.getAttribute('data-v'))})})}
   d.addEventListener('click',function(e){
     var vb=e.target.closest('[data-vw] button');
@@ -186,24 +189,6 @@ function buildUI(body){
     if(e.target.closest('#cr-ic-reset')){API.reset();paint()}
   });
 }
-/* own Settings tile + page */
-function openPage(){
-  var o=document.getElementById('cr-icpage');if(o)o.remove();
-  o=document.createElement('div');o.id='cr-icpage';
-  o.style.cssText='position:fixed;inset:0;z-index:1900;background:var(--bg,#05001a);color:var(--text,#fff);display:flex;flex-direction:column;font-family:inherit';
-  o.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.12))"><button id="cr-icpage-x" type="button" aria-label="Back" style="width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:inherit;font-size:22px;cursor:pointer">\u2039</button><div style="font-size:19px;font-weight:800">Icons &amp; Pictures</div></div><div id="cr-icpage-b" style="flex:1;overflow:auto;padding:4px 16px 90px;-webkit-overflow-scrolling:touch"></div>';
-  document.body.appendChild(o);
-  o.querySelector('#cr-icpage-x').onclick=function(){o.remove()};
-  buildUI(o.querySelector('#cr-icpage-b'));
-}
-function addTile(){
-  var ref=document.getElementById('cs-t-colour');if(!ref||document.getElementById('cs-t-icons'))return;
-  var t=ref.cloneNode(true);t.id='cs-t-icons';t.setAttribute('data-a','icons');
-  var ic=t.querySelector('.t-ic'),lb=t.querySelector('.t-lb');if(ic)ic.textContent='\uD83D\uDDBC\uFE0F';if(lb)lb.textContent='Icons & Pictures';
-  ref.parentNode.insertBefore(t,ref.nextSibling);walk(t);
-}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#cs-t-icons');if(!t)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openPage()},true);
-setInterval(addTile,1000);
 var wt=0,wiv=setInterval(function(){wt++;var f=window.crNavUI;
   if(typeof f==='function'&&!f.__ic){var g=function(body){try{if(f)f.apply(this,arguments)}catch(e){}try{buildUI(body)}catch(e){}};g.__ic=1;window.crNavUI=g}
   if(wt>240)clearInterval(wiv)},500);
