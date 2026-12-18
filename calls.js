@@ -166,6 +166,7 @@ function finish(c,reason,byMe){
   if(c.ended)return;
   var dur=c.started?Math.round((Date.now()-c.started)/1000):0;
   if(c.role==="caller")logMsg(c,reason,dur);
+  if(c.role==="caller"&&!c.started&&c.id&&(reason==="missed"||reason==="ended"))missedCall(c);
   if(!byMe){
     var who=c.peerName||"They";
     if(reason==="declined")api.ui.notice(who+" declined the call");
@@ -234,8 +235,13 @@ async function start(type,peer){
   }catch(e){fail(c,e)}
 }
 function pushRing(c){
+  /* crcall */
+  try{if(typeof window.crCallPush==="function")window.crCallPush(c.id,"ring")}catch(e){}
+}
+function missedCall(c){
   try{
-    if(typeof window.crPushEvent==="function")window.crPushEvent(c.peerId,"message","\uD83D\uDCDE Incoming "+kindWord(c.type)+" call from "+myName());
+    if(typeof window.crCallPush==="function")window.crCallPush(c.id,"missed");
+    db().collection("notifications").doc("missed_"+c.id).set({toUid:c.peerId,fromUid:myUid(),fromName:myName(),fromPhoto:myPhoto(),fromUsername:"",type:c.type==="video"?"missedvideo":"missedcall",read:false,createdAt:TS()}).catch(function(e){log("missed note",e&&e.code)});
   }catch(e){}
 }
 

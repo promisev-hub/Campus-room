@@ -2671,6 +2671,7 @@ setInterval(paintOwn, 4000);                         // keeps the profile tab in
 <script src="call-filters.js"></script>
 <script src="calls.js"></script>
 <script src="brand.js"></script>
+<script src="call-push.js" defer></script>
 </body>
 </html>
 
@@ -7339,7 +7340,7 @@ goTab = function(t){
   /* ───────── notification centre ───────── */
   let notifs = [], firstLoad = true, unsubN = null, pageEl = null;
   const TEXT = {
-    like: n => ["❤️", "liked your post"], commentlike: n => ["❤️", "liked your comment"],
+    like: n => ["❤️", "liked your post"], commentlike: n => ["❤️", "liked your comment"], missedcall: n => ["📞", "missed your voice call"], missedvideo: n => ["📹", "missed your video call"],
     comment: n => ["💬", "commented on your post"], reply: n => ["↩️", "replied to your comment"], share: n => ["↗️", "shared your post"]
   };
   const unreadCount = () => notifs.filter(n => !n.read).length + (window.incomingRequests || []).length;

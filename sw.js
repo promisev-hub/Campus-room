@@ -1,7 +1,7 @@
 // CampusRoom Service Worker v2
 // Bump VERSION on every deploy (and whenever you replace the logo or icons).
 // Old caches are deleted automatically.
-const VERSION = 'cr-2026-12-18-icons9';
+const VERSION = 'cr-2026-12-18-calls1';
 const CACHE = 'campusroom-' + VERSION;
 
 // Set to true for the FIRST deploy only. Phones stuck on the old cached app
@@ -139,7 +139,7 @@ self.addEventListener('push', (event) => {
       { action: 'close', title: 'Dismiss' }
     ]
   };
-  if (data.always === '1') { options.requireInteraction = true; options.vibrate = [500, 200, 500, 200, 500, 200, 500]; } if (data.tag) { options.tag = data.tag; options.renotify = true; } event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) { if (data.always !== '1' && list.some(function (c) { return c.visibilityState === 'visible'; })) return; return self.registration.showNotification(data.title || 'CampusRoom', options); }));
+  if (data.type === 'call') { /* crcall */ options.requireInteraction = true; options.vibrate = [600, 200, 600, 200, 600, 200, 600, 200, 600]; options.actions = [{ action: 'open', title: 'Answer' }, { action: 'close', title: 'Dismiss' }]; } if (data.type === 'missedcall') { options.vibrate = [300, 150, 300]; options.actions = [{ action: 'open', title: 'Open' }]; } if (data.always === '1') { options.requireInteraction = true; options.vibrate = [500, 200, 500, 200, 500, 200, 500]; } if (data.tag) { options.tag = data.tag; options.renotify = true; } event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) { if (data.always !== '1' && list.some(function (c) { return c.visibilityState === 'visible'; })) return; return self.registration.showNotification(data.title || 'CampusRoom', options); }));
 });
 
 // Notification click
@@ -150,5 +150,5 @@ self.addEventListener('notificationclick', (event) => {
     (event.notification.data && event.notification.data.url) || './',
     self.registration.scope
   ).href;
-  event.waitUntil(clients.openWindow(target));
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) { for (var i = 0; i < list.length; i++) { var w = list[i]; if ('focus' in w) { try { w.postMessage({ type: 'crNotifClick', url: target }); } catch (e) {} return w.focus(); } } return clients.openWindow(target); }));
 });
