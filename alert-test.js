@@ -19,6 +19,9 @@ function load(src){return new Promise(function(res,rej){var s=document.createEle
 async function registerPhone(){
   if(!firebase.messaging){var src=msgSrc();if(!src)throw new Error("messaging library not found");await load(src)}
   var reg=await navigator.serviceWorker.ready;
+  /* throw away any old, dead registration first so Google hands out a brand-new one */
+  try{await firebase.messaging().deleteToken()}catch(e){}
+  try{var sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   var tk=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
   if(!tk)throw new Error("no token returned");
   var t=await token();
@@ -51,7 +54,7 @@ async function run(){
   var signed=false;try{signed=!!firebase.auth().currentUser}catch(e){}
   if(!signed){row(false,"Not signed in","Sign in first, then open this page again.");return}
   if(perm==="granted"){
-    btn("Register this phone for alerts",async function(b){try{await registerPhone();row(true,"This phone is registered","")}catch(e){row(false,"Registering failed",String(e&&e.message||e))}});
+    btn("Reset and register this phone",async function(b){try{await registerPhone();row(true,"This phone is registered","")}catch(e){row(false,"Registering failed",String(e&&e.message||e))}});
     btn("Send me a test call alert",async function(){
       try{
         var o=await sendTest(),j=o.j||{};
@@ -60,7 +63,7 @@ async function run(){
         var s=j.sent||{};
         var mine="";try{mine=firebase.app().options.projectId}catch(e){}
         row(!j.serverProject||j.serverProject===mine?true:false,"Project match","Server sends from: "+(j.serverProject||"?")+" | This app is: "+mine+(j.serverProject&&j.serverProject!==mine?"  -> these must be the same project":""));
-        if(!s.tokens)row(false,"The server has NO registered phone for you","Tap 'Register this phone for alerts' above, then test again.");
+        if(!s.tokens)row(false,"The server has NO registered phone for you","Tap 'Reset and register this phone' above, then test again.");
         else if(s.ok>0)row(true,"Server sent the alert to "+s.ok+" of "+s.tokens+" device(s)","Now look at your notification bar. If nothing shows, check Android battery settings for Chrome (set to Unrestricted) and that Do Not Disturb is off.");
         else row(false,"Google refused the alert","Details: "+(s.codes||[]).join(" | "));
       }catch(e){row(false,"Test failed",String(e&&e.message||e))}
