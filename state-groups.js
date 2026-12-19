@@ -478,11 +478,13 @@ async function repsClick(e){
     const email = (($("sg-repmail") || {}).value || "").trim().toLowerCase(), states = [...PICK];
     if(!email || !states.length){ er.textContent = "Enter their email and pick at least one state."; return; }
     try{
-      const d = dbx(); let snap = await d.collection("users").where("emailLower", "==", email).limit(1).get();
+      const d = dbx(); let snap = { empty: true }; /* crpriv */ try{ snap = await d.collection("userPrivate").where("emailLower", "==", email).limit(1).get(); }catch(_){}
+      if(snap.empty) snap = await d.collection("users").where("emailLower", "==", email).limit(1).get();
       if(snap.empty) snap = await d.collection("users").where("email", "==", email).limit(1).get();
       if(snap.empty){ er.textContent = "No CampusRoom account with that email."; return; }
       const doc = snap.docs[0];
-      await d.collection("stateReps").doc(doc.id).set({ states, name: doc.data().name || "", email, addedBy: me().uid, addedAt: FV().serverTimestamp() });
+      let crnm = doc.data().name || ""; if(!crnm){ try{ crnm = ((await d.collection("users").doc(doc.id).get()).data() || {}).name || ""; }catch(_){} }
+      await d.collection("stateReps").doc(doc.id).set({ states, name: crnm, email, addedBy: me().uid, addedAt: FV().serverTimestamp() });
       PICK = new Set(); toast("✅ Rep added"); paintReps();
     }catch(x){ er.textContent = x && x.code === "permission-denied" ? "Only admins can add reps (check the Firestore rules)." : "Couldn’t add the rep."; }
     return;
