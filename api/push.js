@@ -22,6 +22,18 @@ module.exports = async (req, res) => {
     } catch (e) { return res.json({ iceServers: stun, relay: false, error: String((e && (e.code || e.message)) || e) }); }
   }
   if (b.action !== 'save' || token.length < 20 || token.length > 4096) return res.status(400).json({ error: 'Bad request' });
-  try { await J.saveToken(user.uid, token); return res.json({ ok: true }); }
+  try {
+    await J.saveToken(user.uid, token);
+    let valid = true; /* crheal: ask Google if this phone's registration is alive */
+    try { await J.S.admin.messaging().send({ token: token, data: { t: 'check' } }, true); }
+    catch (e) {
+      const c = (e && e.code) || '';
+      if (/not-registered|invalid-registration|invalid-argument/.test(c)) {
+        valid = false;
+        try { await J.fdb.doc('pushTokens/' + user.uid).update({ tokens: J.S.admin.firestore.FieldValue.arrayRemove(token) }); } catch (_) {}
+      }
+    }
+    return res.json({ ok: true, valid: valid });
+  }
   catch (e) { return res.status(500).json({ error: 'Server error' }); }
 };

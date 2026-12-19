@@ -26,7 +26,14 @@ async function register(){
     var token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
     if(!token)return;
     var t=await firebase.auth().currentUser.getIdToken();
-    await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({action:"save",token:token})});
+    var rs=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({action:"save",token:token})});
+    var rj=await rs.json().catch(function(){return{}});
+    /* crheal: Google says this phone's registration is dead -> throw it away and register fresh (once) */
+    if(rj&&rj.valid===false&&!window.__crPushRetry){window.__crPushRetry=1;
+      try{await firebase.messaging().deleteToken()}catch(e){}
+      try{var sb=await reg.pushManager.getSubscription();if(sb)await sb.unsubscribe()}catch(e){}
+      return register();
+    }
   }catch(e){console.log("push setup",e)}
 }
 var orig=window.requestNotificationPermission;
