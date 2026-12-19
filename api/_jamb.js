@@ -46,7 +46,7 @@ async function push(uid, title, body, extra) {
     const bad = []; const codes = [];
     r.responses.forEach(function (x, i) {
       const c = (x.error && x.error.code) || '';
-      if (c) codes.push(c.replace('messaging/', ''));
+      if (c) codes.push(c.replace('messaging/', '') + ': ' + String((x.error && x.error.message) || '').slice(0, 140));
       if (!x.success && /not-registered|invalid-registration|invalid-argument/.test(c)) bad.push(tokens[i]);
     });
     if (bad.length) await ref.update({ tokens: FV.arrayRemove.apply(FV, bad) });

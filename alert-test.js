@@ -58,9 +58,11 @@ async function run(){
         if(o.status===429)return row(null,"Too many tests","Wait an hour.");
         if(o.status!==200)return row(false,"Server error "+o.status,JSON.stringify(j).slice(0,160));
         var s=j.sent||{};
+        var mine="";try{mine=firebase.app().options.projectId}catch(e){}
+        row(!j.serverProject||j.serverProject===mine?true:false,"Project match","Server sends from: "+(j.serverProject||"?")+" | This app is: "+mine+(j.serverProject&&j.serverProject!==mine?"  -> these must be the same project":""));
         if(!s.tokens)row(false,"The server has NO registered phone for you","Tap 'Register this phone for alerts' above, then test again.");
         else if(s.ok>0)row(true,"Server sent the alert to "+s.ok+" of "+s.tokens+" device(s)","Now look at your notification bar. If nothing shows, check Android battery settings for Chrome (set to Unrestricted) and that Do Not Disturb is off.");
-        else row(false,"Google refused the alert","Codes: "+(s.codes||[]).join(", ")+". Tap 'Register this phone for alerts' and test again.");
+        else row(false,"Google refused the alert","Details: "+(s.codes||[]).join(" | "));
       }catch(e){row(false,"Test failed",String(e&&e.message||e))}
     });
   }

@@ -8,7 +8,8 @@ async function alertTest(user, res) {
     if (n >= 10) return res.status(429).json({ error: 'Slow down' });
     await rl.set({ n: n + 1, uid: user.uid });
     const sent = await J.push(user.uid, 'Test call alert', 'If you can see this, call alerts work on this phone', { type: 'call', tag: 'call-test', url: '/', always: '1' });
-    return res.json({ ok: true, sent: sent });
+    let sp = ''; try { sp = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}').project_id || ''; } catch (_) {}
+    return res.json({ ok: true, sent: sent, serverProject: sp });
   } catch (e) { return res.status(500).json({ error: 'Server error' }); }
 }
 async function callPush(b, user, res) {
