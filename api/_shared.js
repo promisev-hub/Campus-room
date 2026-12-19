@@ -10,8 +10,26 @@ const SECRET = process.env.CODE_SECRET || SA.private_key || "change-me";
 
 const hash = (uid, code) => crypto.createHmac("sha256", SECRET).update(uid + ":" + code).digest("hex");
 
+/* crsec */
+const ORIGINS = (process.env.ALLOWED_ORIGINS || "https://campusroom-delta.vercel.app,https://promisev-hub.github.io").split(",").map(s => s.trim()).filter(Boolean);
+function originOk(req) {
+  const o = req.headers.origin; if (!o) return true;
+  if (ORIGINS.indexOf(o) > -1) return true;
+  try { return new URL(o).host === String(req.headers.host || ""); } catch (_) { return false; }
+}
+// true = this person has used up their allowance (kept in Firestore, so it survives server restarts)
+async function rateHit(uid, bucket, max, windowMs) {
+  const ref = db.collection("rateLimits").doc(bucket + "_" + uid + "_" + Math.floor(Date.now() / windowMs));
+  return db.runTransaction(async (t) => {
+    const s = await t.get(ref); const n = s.exists ? (s.data().n || 0) : 0;
+    if (n >= max) return true;
+    t.set(ref, { n: n + 1, uid: uid, exp: Date.now() + windowMs * 2 });
+    return false;
+  });
+}
 function cors(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (!originOk(req)) { res.status(403).json({ error: "Not allowed" }); return true; }
+  if (req.headers.origin) { res.setHeader("Access-Control-Allow-Origin", req.headers.origin); res.setHeader("Vary", "Origin"); }
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   if (req.method === "OPTIONS") { res.status(204).end(); return true; }
@@ -27,4 +45,4 @@ async function authUser(req) {
   catch (_) { const e = new Error("Your session expired. Sign in again."); e.status = 401; throw e; }
 }
 
-module.exports = { admin, db, hash, cors, authUser, crypto };
+module.exports = { admin, db, hash, cors, authUser, crypto, rateHit, originOk };

@@ -33,23 +33,25 @@ async function saveToken(u, token) {
 }
 async function push(uid, title, body, extra) {
   try {
-    if (!uid) return;
+    if (!uid) return { tokens: 0, ok: 0, fail: 0, codes: [] };
     const ref = fdb.doc('pushTokens/' + uid);
     const s = await ref.get();
     const tokens = s.exists ? (s.data().tokens || []) : [];
-    if (!tokens.length) return;
+    if (!tokens.length) return { tokens: 0, ok: 0, fail: 0, codes: [] };
     const r = await S.admin.messaging().sendEachForMulticast({
       tokens: tokens,
       data: Object.assign({ title: String(title), body: String(body), url: '/' }, extra || {}),
       webpush: { headers: { Urgency: 'high', TTL: '86400' } }
     });
-    const bad = [];
+    const bad = []; const codes = [];
     r.responses.forEach(function (x, i) {
       const c = (x.error && x.error.code) || '';
+      if (c) codes.push(c.replace('messaging/', ''));
       if (!x.success && /not-registered|invalid-registration|invalid-argument/.test(c)) bad.push(tokens[i]);
     });
     if (bad.length) await ref.update({ tokens: FV.arrayRemove.apply(FV, bad) });
-  } catch (e) {}
+    return { tokens: tokens.length, ok: r.successCount, fail: r.failureCount, codes: codes };
+  } catch (e) { return { tokens: -1, ok: 0, fail: 0, codes: ['server-error'] }; }
 }
 function parse(req) {
   try { return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch (e) { return {}; }

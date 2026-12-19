@@ -1,5 +1,16 @@
 const J = require('./_jamb');
 /* crcall: push for calls (ringing + missed). The server checks the call is really the caller's. */
+async function alertTest(user, res) {
+  try {
+    const hour = new Date().toISOString().slice(0, 13);
+    const rl = J.fdb.doc('pushRate/' + user.uid + '_test_' + hour);
+    const rs = await rl.get(); const n = rs.exists ? (rs.data().n || 0) : 0;
+    if (n >= 10) return res.status(429).json({ error: 'Slow down' });
+    await rl.set({ n: n + 1, uid: user.uid });
+    const sent = await J.push(user.uid, 'Test call alert', 'If you can see this, call alerts work on this phone', { type: 'call', tag: 'call-test', url: '/', always: '1' });
+    return res.json({ ok: true, sent: sent });
+  } catch (e) { return res.status(500).json({ error: 'Server error' }); }
+}
 async function callPush(b, user, res) {
   try {
     const id = String(b.callId || '').slice(0, 128);
@@ -36,7 +47,7 @@ module.exports = async (req, res) => {
   let user;
   try { user = await J.S.authUser(req); }
   catch (e) { return res.status(401).json({ error: 'Please sign in' }); }
-  const b = J.parse(req); if (b.action === 'callpush') return callPush(b, user, res); { const o = await require('./_report')(J, user, b); if (o) return res.status(o._s || 200).json(o); }
+  const b = J.parse(req); if (b.action === 'callpush') return callPush(b, user, res); if (b.action === 'alerttest') return alertTest(user, res); { const o = await require('./_report')(J, user, b); if (o) return res.status(o._s || 200).json(o); }
   const to = String(b.toUid || '');
   if (!to || to === user.uid || to.length > 128) return res.status(400).json({ error: 'Bad request' });
   const hour = new Date().toISOString().slice(0, 13);

@@ -33,7 +33,7 @@ const hits = new Map();
 
 function cors(req, res){
   const o = req.headers.origin;
-  if(o && ORIGINS.includes(o)){ res.setHeader("Access-Control-Allow-Origin", o); res.setHeader("Vary", "Origin"); }
+  if(o && originAllowed(req)){ res.setHeader("Access-Control-Allow-Origin", o); res.setHeader("Vary", "Origin"); }
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
 }
@@ -55,6 +55,16 @@ function tooMany(uid, bucket){
   list.push(now); hits.set(key, list);
   if(hits.size > 4000) hits.clear();
   return false;
+}
+
+async function tooManyP(uid, bucket){
+  try{ return await require("./_shared").rateHit(uid, "ai_" + bucket, LIMITS[bucket], WINDOW_MS); }
+  catch(e){ return tooMany(uid, bucket); }
+}
+function originAllowed(req){
+  const o = req.headers.origin; if(!o) return true;
+  if(ORIGINS.includes(o)) return true;
+  try{ return new URL(o).host === String(req.headers.host || ""); }catch(_){ return false; }
 }
 
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\r\n]+/g, " ").slice(0, n);
@@ -253,6 +263,7 @@ async function quiz(body, res){
 /* ───────────── handler ───────────── */
 module.exports = async function handler(req, res){
   cors(req, res);
+  if(!originAllowed(req)){ res.status(403).json({ error: "Not allowed." }); return; }
   if(req.method === "OPTIONS"){ res.status(204).end(); return; }
   if(req.method !== "POST"){ res.status(405).json({ error: "Use POST." }); return; }
 
@@ -262,7 +273,7 @@ module.exports = async function handler(req, res){
     if(!uid){ res.status(401).json({ error: "Please sign in again." }); return; }
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const mode = body.mode === "quiz" ? "quiz" : "chat";
-    if(tooMany(uid, mode)){ res.status(429).json({ error: "You're asking very fast — wait a few minutes and try again." }); return; }
+    if(await tooManyP(uid, mode)){ res.status(429).json({ error: "You're asking very fast — wait a few minutes and try again." }); return; }
     if(!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY){ console.error("No AI key set (GEMINI_API_KEY or GROQ_API_KEY)"); res.status(503).json({ error: "The AI is still being set up. Please try again later." }); return; }
 
     if(mode === "quiz"){ await quiz(body, res); return; }

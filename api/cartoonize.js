@@ -37,8 +37,18 @@ function provider(){
   return "";
 }
 
-function cors(res){
-  res.setHeader("Access-Control-Allow-Origin", "*");
+const ORIGINS = (process.env.ALLOWED_ORIGINS || "https://campusroom-delta.vercel.app,https://promisev-hub.github.io").split(",").map(s => s.trim()).filter(Boolean);
+function originOk(req){
+  const o = req.headers.origin; if(!o) return true;
+  if(ORIGINS.indexOf(o) > -1) return true;
+  try{ return new URL(o).host === String(req.headers.host || ""); }catch(_){ return false; }
+}
+async function allowedP(uid){
+  try{ return !(await require("./_shared").rateHit(uid, "avatar", PER_HOUR, 3600000)); }
+  catch(e){ return allowed(uid); }
+}
+function cors(res, req){
+  if(req && req.headers.origin && originOk(req)){ res.setHeader("Access-Control-Allow-Origin", req.headers.origin); res.setHeader("Vary", "Origin"); }
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Max-Age", "86400");
@@ -131,7 +141,8 @@ async function viaGemini(buf, mime){
 }
 
 module.exports = async function handler(req, res){
-  cors(res);
+  cors(res, req);
+  if(!originOk(req)) return fail(res, 403, "Not allowed.");
   if(req.method === "OPTIONS") return res.status(204).end();
   if(req.method !== "POST") return fail(res, 405, "Use POST.");
   const which = provider();
@@ -141,7 +152,7 @@ module.exports = async function handler(req, res){
   try{ user = await verifyUser(req); }catch(e){ return fail(res, 502, "Couldn’t check your sign-in. Try again."); }
   if(!user) return fail(res, 401, "Please sign in again.");
   if(!user.verified) return fail(res, 403, "Verify your email first.");
-  if(!allowed(user.uid)) return fail(res, 429, "You’ve made a few avatars already. Try again in an hour.");
+  if(!(await allowedP(user.uid))) return fail(res, 429, "You’ve made a few avatars already. Try again in an hour.");
 
   const body = typeof req.body === "string" ? safeJson(req.body) : (req.body || {});
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ""));
