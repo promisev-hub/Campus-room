@@ -14,9 +14,14 @@ function wr(a){try{localStorage.setItem(LOG,JSON.stringify(a.slice(-90)))}catch(
 function st(){try{return JSON.stringify(history.state)}catch(e){return"?"}}
 function log(m){var a=rd();a.push(((Date.now()-t0)/1000).toFixed(1)+"s "+m+" [len "+history.length+", state "+st()+"]");wr(a)}
 var prev=rd();
-var a0=prev.slice();a0.push("=== NEW OPEN "+new Date().toLocaleTimeString()+" standalone="+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)+" ===");wr(a0);
+var a0=prev.slice();var dm=[];["standalone","minimal-ui","fullscreen","browser"].forEach(function(m){try{if(matchMedia("(display-mode: "+m+")").matches)dm.push(m)}catch(e){}});
+a0.push("=== NEW OPEN "+new Date().toLocaleTimeString()+" mode="+dm.join(",")+" standalone="+(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)+" ===");
+a0.push("ref="+(document.referrer||"(none)")+" navStandalone="+navigator.standalone);
+a0.push("ua="+navigator.userAgent.replace(/\s+/g," ").slice(0,150));
+wr(a0);
 log("loaded "+location.pathname+location.search);
-["pushState","replaceState"].forEach(function(n){var o=history[n];history[n]=function(s){log(n+" "+JSON.stringify(s));return o.apply(this,arguments)}});
+function act(){try{var u=navigator.userActivation;return u?("active="+u.isActive+" everActive="+u.hasBeenActive):"n/a"}catch(e){return"?"}}
+["pushState","replaceState"].forEach(function(n){var o=history[n];history[n]=function(s){log(n+" "+JSON.stringify(s)+" "+act());return o.apply(this,arguments)}});
 ["go","back"].forEach(function(n){var o=history[n];history[n]=function(x){log("history."+n+"("+(x===undefined?"":x)+")");return o.apply(this,arguments)}});
 window.addEventListener("popstate",function(e){log("POPSTATE -> "+JSON.stringify(e.state))});
 window.addEventListener("pagehide",function(){log("PAGEHIDE (app closed or hidden)")});
