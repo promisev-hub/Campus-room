@@ -92,7 +92,7 @@ var VSEL='#prof-av-img,#settings-pic-img,.cr-up-av img,#cw-av img';
 function closeV(){var v=document.getElementById('cr-v');if(v)v.remove()}
 function openV(src,own){
   closeV();
-  var v=document.createElement('div');v.id='cr-v';
+  var v=document.createElement('div');v.id='cr-v';v.setAttribute('data-noswipe','');
   v.innerHTML='<div id="cr-v-top"><span>Profile picture</span><button id="cr-v-x" type="button" aria-label="Close">✕</button></div><div id="cr-v-wrap"><img id="cr-v-img" alt=""></div><div id="cr-v-bar"></div>';
   v.querySelector('#cr-v-img').src=src;
   document.body.appendChild(v);

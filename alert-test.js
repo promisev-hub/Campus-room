@@ -77,7 +77,7 @@ window.crAlertTest=function(){
   box=el("div","position:fixed;inset:0;z-index:2147483000;background:#0b1020;color:#fff;overflow:auto;padding:18px 16px 40px;font-family:system-ui,sans-serif");
   box.appendChild(el("h2","margin:6px 0 4px;font-size:20px","Call alert check"));
   box.appendChild(el("div","opacity:.7;font-size:13px","Run this on the phone that should RECEIVE calls."));
-  list=el("div","");box.appendChild(list);document.body.appendChild(box);run();
+  box.id="cr-alert-box";list=el("div","");box.appendChild(list);document.body.appendChild(box);run();
 };
 if(/[?&]alerttest=/.test(location.search)){
   var n=0,iv=setInterval(function(){n++;try{if(firebase.auth().currentUser||n>40){clearInterval(iv);window.crAlertTest()}}catch(e){if(n>40)clearInterval(iv)}},500);

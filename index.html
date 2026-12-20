@@ -84,6 +84,7 @@ window.CR_VERIFY_ENDPOINT = "https://campusroom-delta.vercel.app/api";</script>
 <script src="ter-personal.js" defer></script>
 <script src="role-upgrade.js" defer></script>
 <script src="back-nav.js" defer></script>
+<script src="back-fix.js" defer></script>
 <script src="friends-only.js" defer></script>
 <script>
 /* A logo picture that is blank, transparent or invisible on the dark logo box counts as "missing". */
@@ -6231,7 +6232,7 @@ goTab = function(t){
 
   function build(){
     if(lb) return;
-    lb = document.createElement("div"); lb.id = "cr-lb";
+    lb = document.createElement("div"); lb.id = "cr-lb"; lb.setAttribute("data-noswipe", "");
     lb.innerHTML = '<div class="lb-top"><span class="lb-count"></span><button class="lb-x" aria-label="Close">✕</button></div><div class="lb-track"></div>';
     document.body.appendChild(lb);
     track = lb.querySelector(".lb-track"); counter = lb.querySelector(".lb-count");
@@ -10503,7 +10504,9 @@ const DEFS = [
   { sel: "#reel-modal",   open: isOpenCls, back: el => el.querySelector(".rs-x") },
   { sel: "#qz-full",      open: isOpenCls, back: el => el.querySelector("#qz-back") },
   { sel: "#cr-create",    open: isOpenCls, back: el => el.querySelector("#cc-x") },
-  { sel: "#cr-vv",        open: isOpenCls, back: el => el.querySelector("#vv-x") }
+  { sel: "#cr-vv",        open: isOpenCls, back: el => el.querySelector("#vv-x") },
+  { sel: "#cr-lb",        open: isOpenCls, back: el => el.querySelector(".lb-x") },
+  { sel: "#cr-v",         open: el => true, back: el => el.querySelector("#cr-v-x") }
 ];
 function pagesOpen(){
   const out = [];
