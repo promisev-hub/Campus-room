@@ -34,3 +34,4 @@ function handler(){
 }
 (window.crBackHandlers=window.crBackHandlers||[]).push(handler);
 })();
+try{["cr_bd_log","cr_bd_on","cr_bd_off"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
