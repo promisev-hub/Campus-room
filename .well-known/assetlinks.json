@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "app.vercel.campusroom_delta.twa",
-        "sha256_cert_fingerprints": ["5C:A4:EE:57:F8:72:F7:CC:6F:D4:4E:05:03:39:9F:54:46:01:5B:83:B8:28:11:34:30:54:AA:65:11:F9:1F:42"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.campusroom_delta.twa",
+      "sha256_cert_fingerprints": [
+        "9E:94:B1:11:B8:28:38:2E:00:76:5D:00:F5:FD:36:B8:1F:58:5A:08:40:E1:13:E9:67:C6:72:77:27:7D:CE:5D",
+        "5C:A4:EE:57:F8:72:F7:CC:6F:D4:4E:05:03:39:9F:54:46:01:5B:83:B8:28:11:34:30:54:AA:65:11:F9:1F:42"
+      ]
+    }
+  }
+]
