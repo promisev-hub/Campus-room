@@ -4254,8 +4254,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     btn.id = "cr-new-group-btn";
     btn.setAttribute("aria-label","Create new group");
     btn.title = "Create group";
-    btn.innerHTML = "👥<span>+</span>";
-    btn.onclick = openCreateGroupModal;
+    btn.innerHTML = '<svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M117.25 157.92a60 60 0 1 0-66.5 0A95.83 95.83 0 0 0 3.53 195.63a8 8 0 1 0 13.4 8.74 80 80 0 0 1 134.14 0 8 8 0 0 0 13.4-8.74 95.83 95.83 0 0 0-47.22-37.71ZM40 108a44 44 0 1 1 44 44 44.05 44.05 0 0 1-44-44Zm210.14 98.7a8 8 0 0 1-11.07-2.33A79.83 79.83 0 0 0 172 168a8 8 0 0 1 0-16 44 44 0 1 0-16.34-84.87 8 8 0 1 1-5.94-14.85 60 60 0 0 1 55.53 105.64 95.99 95.99 0 0 1 47.22 37.71 8 8 0 0 1-2.33 11.07Z"/></svg><span>+</span>';
+    btn.onclick = function(){ /* crgroupbtn-fix */ (window.openCreateGroupModal || openCreateGroupModal)(); };
     contacts.appendChild(btn);
   }
 
@@ -13244,12 +13244,12 @@ function mount(p){
   ins.setAttribute("data-ad-slot", slotFor(p.key));
   ins.setAttribute("data-ad-format", "auto");
   ins.setAttribute("data-full-width-responsive", "true");
-  box.appendChild(ins); p.el.classList.add("on");
-  new MutationObserver(() => { if(ins.getAttribute("data-ad-status") === "unfilled") p.el.style.display = "none"; })
+  box.appendChild(ins); /* crad-fix: stays invisible until filled */
+  new MutationObserver(() => { var s = ins.getAttribute("data-ad-status"); if(s === "unfilled") p.el.style.display = "none"; else if(s === "filled") p.el.classList.add("on"); })
     .observe(ins, { attributes:true, attributeFilter:["data-ad-status"] });
   try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){ p.el.style.display = "none"; }
   setTimeout(() => {                                                   // blocked by an ad-blocker, or no ad came: leave no empty box
-    if(!ins.getAttribute("data-ad-status") && ins.offsetHeight < 10) p.el.style.display = "none";
+    if(ins.getAttribute("data-ad-status") !== "filled") p.el.style.display = "none";
   }, 8000);
 }
 function check(){
