@@ -58,6 +58,7 @@ jobs:
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" "$G"
           sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" "$G"
           npx cap sync android
+          bash ads-webview.sh
 
       - name: Build the APK
         working-directory: android-app/android
