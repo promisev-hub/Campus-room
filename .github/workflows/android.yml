@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,7 +39,7 @@ jobs:
       - name: Install ImageMagick
         run: sudo apt-get update -y && sudo apt-get install -y imagemagick
 
-      - name: Permissions, icon and sync
+      - name: Permissions, icon, version and sync
         working-directory: android-app
         run: |
           M=android/app/src/main/AndroidManifest.xml
@@ -55,20 +54,34 @@ jobs:
               convert ../icon-192.png -resize "${s}x${s}" "$R/mipmap-$d/ic_launcher_round.png"
             done
           fi
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" "$G"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" "$G"
           npx cap sync android
 
       - name: Build the APK
         working-directory: android-app/android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease
+
+      - name: Sign the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks"
+          T="$ANDROID_HOME/build-tools/36.0.0"
+          "$T/zipalign" -f -p 4 android-app/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$T/apksigner" sign --ks "$RUNNER_TEMP/key.jks" --ks-key-alias campusroom --ks-pass env:KS_PASS --key-pass env:KS_PASS --out CampusRoom.apk "$RUNNER_TEMP/aligned.apk"
+          "$T/apksigner" verify CampusRoom.apk
 
       - name: Keep the APK
         uses: actions/upload-artifact@v4
         with:
           name: CampusRoom-apk
-          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: CampusRoom.apk
 
       - name: Publish a download link
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          files: CampusRoom.apk
