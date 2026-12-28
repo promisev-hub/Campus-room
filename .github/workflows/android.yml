@@ -60,6 +60,7 @@ jobs:
           npx cap sync android
           bash ads-webview.sh
           bash ads-webview.sh
+          bash ads-webview.sh
 
       - name: Build the APK
         working-directory: android-app/android
