@@ -2,7 +2,7 @@
 // Moves email / phone out of the PUBLIC users/{uid} document into userPrivate/{uid}.
 const { db, admin, cors, authUser } = require("./_shared");
 const J = require("./_jamb");
-const SENS = ["email", "emailLower", "phone", "phoneKey"];
+const SENS = ["email", "emailLower", "phone", "phoneKey", "dob"];
 const PAGE = 200;
 const digits = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.length < 7 ? "" : d.slice(-10); };
 function parse(req) { try { return typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {}); } catch (e) { return {}; } }
@@ -27,10 +27,10 @@ module.exports = async (req, res) => {
       if (mail) { priv.email = mail; priv.emailLower = mail; }
       if (x.phone != null && x.phone !== "") priv.phone = String(x.phone);
       const pk = String(x.phoneKey || "") || digits(x.phone);
-      if (pk) priv.phoneKey = pk;
+      if (pk) priv.phoneKey = pk; if (x.dob) priv.dob = String(x.dob);
       if (Object.keys(priv).length) batch.set(db.collection("userPrivate").doc(d.id), priv, { merge: true });
       const FD = admin.firestore.FieldValue.delete();
-      batch.update(d.ref, { email: FD, emailLower: FD, phone: FD, phoneKey: FD });
+      batch.update(d.ref, { email: FD, emailLower: FD, phone: FD, phoneKey: FD, dob: FD });
     });
     if (!dry && moved) await batch.commit();
     return res.json({ ok: true, scanned: snap.size, moved: moved, next: snap.size === PAGE ? snap.docs[snap.size - 1].id : null });

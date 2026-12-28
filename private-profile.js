@@ -6,7 +6,7 @@
    Switch off: window.CR_PRIVATE=false before this file loads. */
 (function(){
 if(window.__crPriv||window.CR_PRIVATE===false)return;window.__crPriv=1;
-var SENS=["email","emailLower","phone","phoneKey"];
+var SENS=["email","emailLower","phone","phoneKey","dob"];
 var loaded=false,origSet=null,origUpdate=null;
 function digits(p){var d=String(p||"").replace(/\D/g,"");return d.length<7?"":d.slice(-10)}
 function myUid(){try{var u=firebase.auth().currentUser;return u?u.uid:""}catch(e){return ""}}
@@ -55,14 +55,14 @@ async function onLogin(u){
     var ph=pub.phone!=null&&pub.phone!==""?String(pub.phone):(priv.phone||"");
     if(ph&&priv.phone!==ph)want.phone=ph;
     var pk=digits(ph)||pub.phoneKey||"";if(pk&&priv.phoneKey!==pk)want.phoneKey=pk;
-    if(Object.keys(want).length){await d.doc("userPrivate/"+u.uid).set(want,{merge:true});Object.assign(priv,want)}
+    if(pub.dob)want.dob=pub.dob;if(Object.keys(want).length){await d.doc("userPrivate/"+u.uid).set(want,{merge:true});Object.assign(priv,want)}
     /* only after the private copy is safely saved, remove the public one */
     var del={},any=false;SENS.forEach(function(k){if(k in pub){del[k]=FD.delete();any=true}});
     if(any)await origUpdate.call(pubRef,del);
     var n=0;while(!(window.CU&&window.CU.uid===u.uid)&&n<60){await sleep(500);n++}
     if(window.CU&&window.CU.uid===u.uid){
       if(priv.phone!=null)window.CU.phone=priv.phone;
-      if(priv.phoneKey)window.CU.phoneKey=priv.phoneKey;
+      if(priv.phoneKey)window.CU.phoneKey=priv.phoneKey;if(priv.dob)window.CU.dob=priv.dob;
       if(priv.emailLower)window.CU.emailLower=priv.emailLower;
     }
     loaded=true;
