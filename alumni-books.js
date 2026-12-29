@@ -45,16 +45,15 @@ async function add(){
 }
 function open(){
   if($("ab-page"))return;
-  var p=document.createElement("div"),cs=getComputedStyle(document.body),bg=cs.backgroundColor;
-  if(!bg||bg==="rgba(0, 0, 0, 0)")bg="#0b1020";
-  p.id="ab-page";p.style.cssText="position:fixed;inset:0;z-index:99999;overflow:auto;padding:16px 16px 90px;background:"+bg+";color:"+cs.color;
-  p.innerHTML='<button id="ab-x" style="'+BTN+'">← Back</button><h2>📚 Alumni Books</h2><p style="opacity:.7;font-size:13px">CampusRoom may earn a commission when you buy through these links.</p>'+
+  var p=document.createElement("div");p.id="ab-page";p.className="cs-pg cr-ov";p.style.zIndex=(window.crZ=(window.crZ||650)+1);
+  p.innerHTML='<div class="cs-top"><button id="ab-x" class="cs-back" aria-label="Back">‹</button><div class="cs-ttl">Alumni Books</div></div><div class="cs-body"><p style="opacity:.7;font-size:13px">CampusRoom may earn a commission when you buy through these links.</p>'+
     (admin?'<details style="margin-bottom:12px"><summary>➕ Add a book</summary><input id="ab-t" placeholder="Title" style="'+IN+'"><input id="ab-a" placeholder="Author" style="'+IN+'"><input id="ab-p" placeholder="Price, e.g. ₦2,500" style="'+IN+'"><select id="ab-c" style="'+IN+';background:#fff;color:#000">'+CATS.map(function(c){return "<option>"+c+"</option>"}).join("")+'</select><input id="ab-u" placeholder="Your affiliate link (https://...)" style="'+IN+'">Cover picture<input id="ab-f" type="file" accept="image/*" style="'+IN+'"><button id="ab-add" style="'+MAIN+'">Save book</button></details>':'')+
-    '<div id="ab-cats"></div><div id="ab-list">Loading...</div>';
-  document.body.appendChild(p);
+    '<div id="ab-cats"></div><div id="ab-list">Loading...</div></div>';
+  document.body.appendChild(p);p.classList.add("open");
+  new MutationObserver(function(){if(!p.classList.contains("open"))setTimeout(function(){p.remove()},300)}).observe(p,{attributes:true,attributeFilter:["class"]});
   p.addEventListener("click",async function(e){
     var t=e.target;
-    if(t.id==="ab-x")p.remove();
+    if(t.closest("#ab-x"))p.remove();
     else if(t.id==="ab-add")add();
     else if(t.dataset.cat){cat=t.dataset.cat;draw()}
     else if(t.dataset.del&&confirm("Delete this book?")){

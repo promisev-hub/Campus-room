@@ -12,7 +12,8 @@ async function reader(id,title){
   p.style.cssText="position:fixed;inset:0;z-index:100000;background:#0b0010;color:#eee;display:flex;flex-direction:column";
   var b="padding:8px 12px;border-radius:10px;border:1px solid #8886;background:none;color:#eee";
   p.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:10px"><button id="br-x" style="'+b+'">←</button><div id="br-time" style="flex:1;font-size:13px">⏱ 0m 0s</div><button id="br-minus" style="'+b+'">A-</button><button id="br-plus" style="'+b+'">A+</button></div><div id="br-msg" style="padding:16px">Opening book...</div><iframe id="br-frame" sandbox="allow-same-origin" style="flex:1;border:0;width:100%;display:none"></iframe>';
-  document.body.appendChild(p);
+  p.className="cs-pg cr-ov open";document.body.appendChild(p);
+  new MutationObserver(function(){if(!p.classList.contains("open")&&p.isConnected)$("br-x").click()}).observe(p,{attributes:true,attributeFilter:["class"]});
   function active(){last=Date.now()}
   function flush(){
     if(!pending)return;var n=pending;pending=0;if(window.crAddRead)window.crAddRead({fileId:"book_"+id,seconds:n,title:title,course:"Books",newSession:fresh});fresh=false;
