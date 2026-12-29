@@ -7,6 +7,7 @@ cat > "$M" << JAVA
 $PKG
 
 import android.os.Bundle;
+import androidx.activity.OnBackPressedCallback;
 import android.webkit.CookieManager;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
@@ -20,6 +21,14 @@ public class MainActivity extends BridgeActivity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         MobileAds.registerWebView(web);
         web.reload();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                web.evaluateJavascript("(window.crBack&&window.crBack())?1:0", value -> {
+                    if (!"1".equals(value)) moveTaskToBack(true);
+                });
+            }
+        });
     }
 }
 JAVA
