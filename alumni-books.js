@@ -21,7 +21,7 @@ function draw(){
       (b.cover?'<img src="'+esc(b.cover)+'" style="width:72px;height:104px;object-fit:cover;border-radius:8px">':'<div style="width:72px;font-size:44px;text-align:center">📘</div>')+
       '<div style="flex:1"><b>'+esc(b.title)+'</b><div style="opacity:.7">'+esc(b.author)+'</div><div style="margin:4px 0 8px">'+esc(b.price||"Free")+'</div>'+
       (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener" style="'+MAIN+'">Get book</a>':'')+
-      (admin?' <button data-del="'+esc(b.id)+'" style="'+BTN+'">Delete</button>':'')+'</div></div>';
+      (false?' <button data-del="'+esc(b.id)+'" style="'+BTN+'">Delete</button>':'')+'</div></div>';
   }).join("")||'<p style="opacity:.7">No books here yet.</p>';
 }
 async function load(){
@@ -47,7 +47,7 @@ function open(){
   if($("ab-page"))return;
   var p=document.createElement("div");p.id="ab-page";p.className="cs-pg cr-ov";p.style.zIndex=(window.crZ=(window.crZ||650)+1);
   p.innerHTML='<div class="cs-top"><button id="ab-x" class="cs-back" aria-label="Back">‹</button><div class="cs-ttl">Alumni Books</div></div><div class="cs-body"><p style="opacity:.7;font-size:13px">CampusRoom may earn a commission when you buy through these links.</p>'+
-    (admin?'<details style="margin-bottom:12px"><summary>➕ Add a book</summary><input id="ab-t" placeholder="Title" style="'+IN+'"><input id="ab-a" placeholder="Author" style="'+IN+'"><input id="ab-p" placeholder="Price, e.g. ₦2,500" style="'+IN+'"><select id="ab-c" style="'+IN+';background:#fff;color:#000">'+CATS.map(function(c){return "<option>"+c+"</option>"}).join("")+'</select><input id="ab-u" placeholder="Your affiliate link (https://...)" style="'+IN+'">Cover picture<input id="ab-f" type="file" accept="image/*" style="'+IN+'"><button id="ab-add" style="'+MAIN+'">Save book</button></details>':'')+
+    (false?'<details style="margin-bottom:12px"><summary>➕ Add a book</summary><input id="ab-t" placeholder="Title" style="'+IN+'"><input id="ab-a" placeholder="Author" style="'+IN+'"><input id="ab-p" placeholder="Price, e.g. ₦2,500" style="'+IN+'"><select id="ab-c" style="'+IN+';background:#fff;color:#000">'+CATS.map(function(c){return "<option>"+c+"</option>"}).join("")+'</select><input id="ab-u" placeholder="Your affiliate link (https://...)" style="'+IN+'">Cover picture<input id="ab-f" type="file" accept="image/*" style="'+IN+'"><button id="ab-add" style="'+MAIN+'">Save book</button></details>':'')+
     '<div id="ab-cats"></div><div id="ab-list">Loading...</div></div>';
   document.body.appendChild(p);p.classList.add("open");
   new MutationObserver(function(){if(!p.classList.contains("open"))setTimeout(function(){p.remove()},300)}).observe(p,{attributes:true,attributeFilter:["class"]});
