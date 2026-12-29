@@ -12728,6 +12728,7 @@ function addRead(r){
   saveLocal(); flushSoon();
 }
 
+window.crAddRead = addRead;
 /* ───────── numbers behind the analytics ───────── */
 function compute(now){
   now = now || Date.now();

@@ -7,7 +7,7 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 
 async function reader(id,title){
   if($("br"))return;
-  var total=0,pending=0,session=0,last=Date.now(),size=+store("br-size")||18,doc=null,ready=false;
+  var total=0,pending=0,session=0,last=Date.now(),size=+store("br-size")||18,doc=null,ready=false,fresh=true;
   var p=document.createElement("div");p.id="br";
   p.style.cssText="position:fixed;inset:0;z-index:100000;background:#0b0010;color:#eee;display:flex;flex-direction:column";
   var b="padding:8px 12px;border-radius:10px;border:1px solid #8886;background:none;color:#eee";
@@ -15,8 +15,8 @@ async function reader(id,title){
   document.body.appendChild(p);
   function active(){last=Date.now()}
   function flush(){
-    if(!pending)return;var n=pending;pending=0;
-    logs().doc(id).set({title:title,seconds:firebase.firestore.FieldValue.increment(n),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(function(e){console.log(e);pending+=n});
+    if(!pending)return;var n=pending;pending=0;if(window.crAddRead)window.crAddRead({fileId:"book_"+id,seconds:n,title:title,course:"Books",newSession:fresh});fresh=false;
+    logs().doc(id).set({title:title,seconds:firebase.firestore.FieldValue.increment(n),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(function(e){console.log(e)});
   }
   function setSize(){if(doc)doc.body.style.setProperty("font-size",size+"px","important");store("br-size",size)}
   var tick=setInterval(function(){
